@@ -1,0 +1,14 @@
+{
+  "name": "spinnolingo",
+  "owner": {"name": "Tim Treis", "url": "https://github.com/timtreis"},
+  "metadata": {
+    "description": "Marketplace for the spinnolingo plugin."
+  },
+  "plugins": [
+    {
+      "name": "spinnolingo",
+      "source": "./",
+      "description": "Learn a language from Claude Code's spinner words."
+    }
+  ]
+}

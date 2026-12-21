@@ -1,0 +1,19 @@
+{
+  "description": "Rotate spinner vocabulary at session start and on each prompt. Prints nothing and never blocks.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" session", "timeout": 5}
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" prompt", "timeout": 5}
+        ]
+      }
+    ]
+  }
+}
