@@ -1,3 +1,5 @@
+<p align="center"><img src=".claude-plugin/icon.png" alt="spinnolingo logo: a green pixel-art bird" width="128"></p>
+
 # spinnolingo
 
 Learn a language while Claude works. spinnolingo replaces the word on Claude Code's spinner ("Pondering…", "Crafting…") with a word from the language you are learning, plus its translation:
