@@ -1,0 +1,68 @@
+"""Small file helpers: atomic writes, tolerant JSON reads, a quiet logger."""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+from . import paths
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    """Write text to path via a temp file in the same folder plus os.replace.
+
+    Symlinks are followed so a dotfiles-managed settings.json stays a symlink.
+    The original file mode is kept.
+    """
+    target = Path(os.path.realpath(path))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        mode = target.stat().st_mode & 0o7777
+    except FileNotFoundError:
+        mode = None
+    fd, tmp = tempfile.mkstemp(dir=str(target.parent), prefix=".spinnolingo-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        if mode is not None:
+            os.chmod(tmp, mode)
+        os.replace(tmp, target)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def read_json(path: Path, default: Any = None) -> Any:
+    """Return parsed JSON, or default if the file is missing or unreadable."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path: Path, data: Any) -> None:
+    atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def log(message: str) -> None:
+    """Append one line to the log. Never raises, never prints."""
+    try:
+        p = paths.log_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        # Keep the log small: truncate when it passes ~256 KB.
+        if p.exists() and p.stat().st_size > 256_000:
+            p.write_text("", encoding="utf-8")
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(time.strftime("%Y-%m-%d %H:%M:%S ") + message + "\n")
+    except Exception:
+        pass
