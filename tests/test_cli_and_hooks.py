@@ -113,3 +113,37 @@ def test_switch_unknown_pack(sandbox, pack):
 def test_setup_rejects_bad_values(sandbox, pack):
     r = run("cli.py", "setup", "--translation-probability", "2")
     assert r.returncode == 1 and "between" in r.stdout
+
+
+
+def test_parallel_rotations_do_not_lose_progress(sandbox, pack, monkeypatch):
+    """Two sessions rotating at once must not overwrite each other's state.
+
+    Threads stand in for sessions (flock locks are per open file, so they
+    exclude each other just like processes). A sleep inside the scheduler
+    widens the race window so the test fails reliably without the lock.
+    """
+    import threading
+    import time
+
+    from spinnolingo import config, engine, scheduler
+
+    sandbox["settings"].write_text("{}", encoding="utf-8")
+    cfg = dict(config.DEFAULTS, enabled=True, new_per_day=1000, words_per_rotation=5)
+    config.save(cfg)
+    real = scheduler.rotate
+
+    def slow_rotate(*a, **kw):
+        words = real(*a, **kw)
+        time.sleep(0.05)
+        return words
+
+    monkeypatch.setattr(scheduler, "rotate", slow_rotate)
+    threads = [threading.Thread(target=engine.rotate_now, args=("prompt",)) for _ in range(6)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    pstate = json.loads((sandbox["home"] / "state.json").read_text())["packs"]["en-es"]
+    # every rotation shows 5 words; a lost update would drop some exposures
+    assert sum(card[2] for card in pstate["cards"].values()) == 6 * 5

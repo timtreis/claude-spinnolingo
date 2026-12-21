@@ -77,7 +77,8 @@ def test_write_verbs_readonly_file(sandbox):
 @pytest.mark.parametrize("text", SAMPLES)
 def test_backup_restore_roundtrip(sandbox, text):
     s = sandbox["settings"]
-    s.write_text(text, encoding="utf-8", newline="")
+    with open(s, "w", encoding="utf-8", newline="") as fh:  # write_text(newline=) is 3.10+
+        fh.write(text)
     assert sio.write_verbs(["uno (one)"]).startswith("ok")
     assert sio.write_verbs(["dos (two)"]).startswith("ok")
     assert json.loads(s.read_text(encoding="utf-8").lstrip("\ufeff"))["spinnerVerbs"]["verbs"] == ["dos (two)"]

@@ -11,17 +11,24 @@ FW=https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/20
 UD=https://raw.githubusercontent.com/UniversalDependencies
 WIKT=https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl
 
-[ -f es_50k.txt ] || curl -sSfL -o es_50k.txt "$FW"
+# Every download goes to a .part file and is renamed only after it succeeds,
+# so an interrupted run never leaves a truncated file that a rerun would reuse.
+fetch() { curl -sSfL -o "$1.part" "$2" && mv "$1.part" "$1"; }
+
+[ -f es_50k.txt ] || fetch es_50k.txt "$FW"
 for tb in AnCora:ancora GSD:gsd; do
   name=${tb%%:*}; short=${tb##*:}
   for split in train dev test; do
     f=es_${short}-${split}.conllu
-    [ -f "$f" ] || curl -sSfL -o "$f" "$UD/UD_Spanish-$name/master/es_${short}-ud-${split}.conllu"
+    [ -f "$f" ] || fetch "$f" "$UD/UD_Spanish-$name/master/es_${short}-ud-${split}.conllu"
   done
 done
-[ -f es_wikt.jsonl ] || curl -sSfL "$WIKT" | python3 ../tools/extract_kaikki.py es_50k.txt > es_wikt.jsonl
+if [ ! -f es_wikt.jsonl ]; then
+  curl -sSfL "$WIKT" | python3 ../tools/extract_kaikki.py es_50k.txt > es_wikt.jsonl.part
+  mv es_wikt.jsonl.part es_wikt.jsonl
+fi
 
-python3 ../tools/build_pack.py --freq es_50k.txt --wikt es_wikt.jsonl --ud ./*.conllu \
+python3 ../tools/build_pack.py --freq es_50k.txt --wikt es_wikt.jsonl --ud ./es_*.conllu \
   --overrides ../tools/overrides/en-es.tsv --top 5000 \
   --out ../decks/en-es/words.tsv --report report.tsv
 python3 ../scripts/validate_packs.py ../decks/en-es

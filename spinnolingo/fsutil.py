@@ -6,7 +6,8 @@ import json
 import os
 import time
 from pathlib import Path
-from typing import Any
+from contextlib import contextmanager
+from typing import Any, Iterator
 
 from . import paths
 
@@ -67,3 +68,36 @@ def log(message: str) -> None:
             fh.write(time.strftime("%Y-%m-%d %H:%M:%S ") + message + "\n")
     except Exception:
         pass
+
+
+@contextmanager
+def locked(path: Path, timeout: float = 2.0) -> Iterator[bool]:
+    """Hold an exclusive lock on path for the duration of the block.
+
+    Yields True if the lock was taken, False if it timed out. On systems
+    without fcntl (Windows) it yields True without locking.
+    """
+    try:
+        import fcntl
+    except ImportError:
+        yield True
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(path), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    yield False
+                    return
+                time.sleep(0.01)
+        try:
+            yield True
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)

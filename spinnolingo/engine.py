@@ -13,7 +13,18 @@ def load_state() -> dict:
 
 
 def rotate_now(event: str, cfg: Optional[dict] = None) -> Tuple[str, List[str]]:
-    """Pick new words and write them to settings.json. Returns (status, words)."""
+    """Pick new words and write them to settings.json. Returns (status, words).
+
+    The whole read-rotate-save sequence holds a lock, so two Claude Code
+    sessions rotating at the same moment cannot overwrite each other's progress.
+    """
+    with fsutil.locked(paths.lock_path()) as ok:
+        if not ok:
+            return "skip: another session is rotating", []
+        return _rotate(event, cfg)
+
+
+def _rotate(event: str, cfg: Optional[dict]) -> Tuple[str, List[str]]:
     cfg = cfg or config.load()
     if not cfg["enabled"]:
         return "skip: not enabled (run /spinnolingo:setup)", []

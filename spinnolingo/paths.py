@@ -40,6 +40,10 @@ def backup_path() -> Path:
     return home() / "backup.json"
 
 
+def lock_path() -> Path:
+    return home() / ".lock"
+
+
 def log_path() -> Path:
     return home() / "spinnolingo.log"
 
