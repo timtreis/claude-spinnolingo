@@ -8,7 +8,7 @@ Learn a language while Claude works. spinnolingo replaces the words on Claude Co
 
 It ships with the 5000 most frequent Spanish words for English speakers. Words come back on a spaced-repetition schedule, and you can add or replace the vocabulary with your own packs.
 
-![spinnolingo in Claude Code: the spinner shows "qué (what)", "un (a / an, m.)" and "ir (to go)" while Claude answers](docs/demo.gif)
+![spinnolingo in Claude Code: the spinner shows a new word "cambio (change)", then asks "cambio" on its own, then reveals "cambio (change)"](docs/demo.gif)
 
 > **Claude Code only.** spinnolingo is a Claude Code plugin. It works in the terminal CLI and wherever Claude Code shows its spinner. It does nothing in claude.ai, the Claude apps or the API.
 
@@ -25,7 +25,7 @@ Then, inside Claude Code:
 /spinnolingo:setup
 ```
 
-Setup asks for the language pack, how often the words change, and how often translations are shown. Nothing is changed in your settings before you run setup. You need Python 3.9 or newer (`python3` on your PATH).
+Setup asks for the language pack, your level and how many new words you want per day. Nothing is changed in your settings before you run setup. You need Python 3.9 or newer (`python3` on your PATH).
 
 ## Commands
 
@@ -38,7 +38,7 @@ Setup asks for the language pack, how often the words change, and how often tran
 
 ## How it works
 
-Claude Code reads the spinner words from the `spinnerVerbs` key of `~/.claude/settings.json` and picks up changes on the next turn. Plugins cannot set that key directly, so spinnolingo uses two hooks (`SessionStart` and `UserPromptSubmit`) that run a small Python script. The script picks about 20 words and writes them into `spinnerVerbs`.
+Claude Code reads the spinner words from the `spinnerVerbs` key of `~/.claude/settings.json` and picks up changes on the next turn. Plugins cannot set that key directly, so spinnolingo uses two hooks (`SessionStart` and `UserPromptSubmit`) that run a small Python script. Claude Code shows exactly one spinner word per turn, so the script writes one word at a time: the word you see is the word the scheduler chose, and only words you actually saw count as practice. Claude Code picks up the new word with a short delay, so a word usually appears one or two messages after it was written. The order is kept, so a reveal always comes after its question, but occasionally a word repeats or, after a pause, one is skipped.
 
 **Your settings are safe.**
 
@@ -47,9 +47,17 @@ Claude Code reads the spinner words from the `spinnerVerbs` key of `~/.claude/se
 - Writes are atomic (temp file plus rename). Symlinked settings files stay symlinks.
 - If `settings.json` is missing, not valid JSON or not writable, the hook does nothing and logs the reason to `~/.claude/spinnolingo/spinnolingo.log`. It never prints, never blocks a prompt and finishes in a few tens of milliseconds.
 
-**Learning schedule.** Every word you have seen sits in one of six Leitner boxes with review intervals of 0, 1, 3, 7, 14 and 30 days. When a word is due and goes back on the spinner, it moves up a box. Each rotation fills its slots with due words first, preferring lower boxes, and keeps at least a quarter of the slots for new words in frequency order, up to a daily limit. Claude Code cannot tell whether you read or knew a word, so words are never moved down: this is spaced *exposure*, not graded recall.
+**Ask, then reveal.** Each turn shows one of three things:
 
-**Active recall.** By default each word shows its translation half the time, so you sometimes have to remember it yourself.
+1. **A new word with its translation**, e.g. `aprender (to learn)`, the next unseen word in frequency order.
+2. **A review word on its own**, e.g. `aprender`. Try to remember what it means...
+3. **...and its translation on the next turn**: `aprender (to learn)`.
+
+Recalling a word before seeing the answer is one of the most reliable ways to remember it (the testing effect).
+
+**Learning schedule.** Every word you have seen sits in one of six Leitner boxes with review intervals of 0, 1, 3, 7, 14 and 30 days. When a due word is asked, it moves up a box. Words in lower boxes are asked more often. New words come in on about 30% of turns (on every turn when nothing is due), up to a daily limit. Claude Code cannot tell whether you knew a word, so words are never moved down: this is spaced *exposure*, not graded recall.
+
+**Levels.** Beginners start with the most frequent words (el, de, que, ...). `intermediate` skips the 500 most frequent words and `advanced` the 1500 most frequent, treating them as already known.
 
 ## What it runs and changes
 
@@ -68,11 +76,8 @@ Stored in `~/.claude/spinnolingo/config.json`. Setup writes them for you, but yo
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `pack` | `en-es` | Language pack id |
-| `rotate_on` | `prompt` | `prompt`: new words with every message. `session`: only when a session starts |
-| `words_per_rotation` | `20` | Words written to the spinner at a time |
+| `start_rank` | `1` | Frequency rank to start from. Setup's levels set 1, 500 or 1500 |
 | `new_per_day` | `20` | New words introduced per day |
-| `translation_probability` | `0.5` | Chance that a word is shown with its translation |
-| `mode` | `replace` | `replace`: only vocabulary. `append`: mixed with Claude's own words |
 
 ## Language packs
 
@@ -121,6 +126,8 @@ python3 -m pytest -q
 python3 scripts/validate_packs.py
 claude plugin validate . --strict
 ```
+
+Set `SPINNOLINGO_DEBUG=1` to log every write to `~/.claude/spinnolingo/spinnolingo.log` (normally only problems are logged).
 
 Never point development runs at your real settings file. Use a sandbox:
 

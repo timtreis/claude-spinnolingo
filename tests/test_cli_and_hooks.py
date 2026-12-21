@@ -45,11 +45,10 @@ def test_full_lifecycle(sandbox, pack):
     original = '{\n  "model": "opus",\n  "spinnerVerbs": {"mode": "append", "verbs": ["Mine"]}\n}\n'
     sandbox["settings"].write_text(original, encoding="utf-8")
 
-    r = run("cli.py", "setup", "--pack", "en-es", "--translation-probability", "1")
+    r = run("cli.py", "setup", "--pack", "en-es")
     assert r.returncode == 0, r.stdout + r.stderr
     sv = spinner(sandbox)
-    assert sv["mode"] == "replace" and len(sv["verbs"]) == 20
-    assert all(v.startswith("palabra") and "(word" in v for v in sv["verbs"])
+    assert sv == {"mode": "replace", "verbs": ["palabra0 (word0)"]}  # one new word, translated
 
     before = sv["verbs"]
     r = run("rotate.py", "prompt")
@@ -68,14 +67,27 @@ def test_full_lifecycle(sandbox, pack):
     assert sandbox["settings"].read_text(encoding="utf-8") == original
 
 
-def test_session_rotation_ignores_prompts(sandbox, pack):
+def test_session_start_keeps_a_waiting_word(sandbox, pack):
     sandbox["settings"].write_text("{}", encoding="utf-8")
-    run("cli.py", "setup", "--rotate-on", "session")
+    run("cli.py", "setup")
     first = spinner(sandbox)["verbs"]
-    run("rotate.py", "prompt")
+    run("rotate.py", "session")  # not shown yet: keep it
     assert spinner(sandbox)["verbs"] == first
+    run("rotate.py", "prompt")
+    second = spinner(sandbox)["verbs"]
+    assert second != first
+    # if something else replaced the spinner, session start writes a word again
+    sandbox["settings"].write_text('{"spinnerVerbs": {"mode": "append", "verbs": ["x"]}}', encoding="utf-8")
     run("rotate.py", "session")
-    assert spinner(sandbox)["verbs"] != first
+    assert spinner(sandbox)["mode"] == "replace"
+
+
+def test_level_skips_frequent_words(sandbox, pack):
+    sandbox["settings"].write_text("{}", encoding="utf-8")
+    r = run("cli.py", "setup", "--start-rank", "50")
+    assert r.returncode == 0, r.stdout
+    assert spinner(sandbox)["verbs"] == ["palabra49 (word49)"]
+    assert "treated as known" in run("cli.py", "stats").stdout
 
 
 def test_setup_creates_missing_settings(sandbox, pack):
@@ -111,7 +123,7 @@ def test_switch_unknown_pack(sandbox, pack):
 
 
 def test_setup_rejects_bad_values(sandbox, pack):
-    r = run("cli.py", "setup", "--translation-probability", "2")
+    r = run("cli.py", "setup", "--new-per-day", "5000")
     assert r.returncode == 1 and "between" in r.stdout
 
 
@@ -129,21 +141,21 @@ def test_parallel_rotations_do_not_lose_progress(sandbox, pack, monkeypatch):
     from spinnolingo import config, engine, scheduler
 
     sandbox["settings"].write_text("{}", encoding="utf-8")
-    cfg = dict(config.DEFAULTS, enabled=True, new_per_day=1000, words_per_rotation=5)
+    cfg = dict(config.DEFAULTS, enabled=True, new_per_day=1000)
     config.save(cfg)
-    real = scheduler.rotate
+    real = scheduler.next_word
 
     def slow_rotate(*a, **kw):
         words = real(*a, **kw)
         time.sleep(0.05)
         return words
 
-    monkeypatch.setattr(scheduler, "rotate", slow_rotate)
+    monkeypatch.setattr(scheduler, "next_word", slow_rotate)
     threads = [threading.Thread(target=engine.rotate_now, args=("prompt",)) for _ in range(6)]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
     pstate = json.loads((sandbox["home"] / "state.json").read_text())["packs"]["en-es"]
-    # every rotation shows 5 words; a lost update would drop some exposures
-    assert sum(card[2] for card in pstate["cards"].values()) == 6 * 5
+    # every rotation shows one word; a lost update would drop exposures
+    assert sum(card[2] for card in pstate["cards"].values()) == 6

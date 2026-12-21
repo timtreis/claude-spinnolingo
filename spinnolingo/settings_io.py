@@ -249,7 +249,7 @@ def write_verbs(verbs: List[str], mode: str = "replace", ours: Optional[List[str
         ensure_backup(path, before, ours)
         after = set_value(before, {"mode": mode, "verbs": verbs})
         _commit(path, before, after)
-        return "ok: wrote %d words" % len(verbs)
+        return "ok: wrote %d word%s" % (len(verbs), "" if len(verbs) == 1 else "s")
     except (OSError, SettingsError, ValueError) as e:
         return "skip: %s" % e
 

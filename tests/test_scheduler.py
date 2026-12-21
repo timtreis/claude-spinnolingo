@@ -15,73 +15,95 @@ def cfg(**kw):
     return c
 
 
-def test_first_rotation_introduces_new_words_in_rank_order():
+def run(n, st, c=None, t=T0, seed=0):
+    rng = random.Random(seed)
+    return [sch.next_word(ENTRIES, st, c or cfg(), t + i, rng) for i in range(n)]
+
+
+def test_one_word_per_turn_and_first_word_is_new_with_translation():
     st = {}
-    words = sch.rotate(ENTRIES, st, cfg(translation_probability=0.0), T0, random.Random(0))
-    assert sorted(words, key=lambda w: int(w[1:])) == ["w%d" % i for i in range(20)]
-    assert st["new_today"] == 20
-    assert all(st["cards"][e.key][0] == 0 for e in ENTRIES[:20])
+    assert sch.next_word(ENTRIES, st, cfg(), T0, random.Random(0)) == "w0 (t0)"
+    assert st["cards"] == {"w0|noun": [0, T0, 1]}
+    assert st["new_today"] == 1
 
 
-def test_daily_cap_on_new_words():
+def test_ask_is_followed_by_reveal():
     st = {}
-    c = cfg(new_per_day=30)
-    sch.rotate(ENTRIES, st, c, T0, random.Random(0))
-    sch.rotate(ENTRIES, st, c, T0 + 60, random.Random(1))
-    sch.rotate(ENTRIES, st, c, T0 + 120, random.Random(2))
-    assert len(st["cards"]) == 30
-    assert st["new_today"] == 30
-    # next day the cap resets
-    sch.rotate(ENTRIES, st, c, T0 + DAY + 1, random.Random(3))
-    assert len(st["cards"]) > 30
+    words = run(60, st)
+    for a, b in zip(words, words[1:]):
+        if "(" not in a:  # a question...
+            assert b == "%s (%s)" % (a, "t" + a[1:])  # ...is answered on the next turn
 
 
-def test_due_words_promote_and_respect_intervals():
+def test_every_shown_word_is_counted_exactly_once():
     st = {}
-    c = cfg(words_per_rotation=5, new_per_day=5)
-    sch.rotate(ENTRIES, st, c, T0, random.Random(0))
-    # box 0 has interval 0, so the next rotation promotes them to box 1
-    sch.rotate(ENTRIES, st, c, T0 + 1, random.Random(0))
-    boxes = [st["cards"][e.key][0] for e in ENTRIES[:5]]
-    assert boxes == [1] * 5
-    # box 1 is not due within a day: shown early, but not promoted
-    sch.rotate(ENTRIES, st, c, T0 + 3600, random.Random(0))
-    assert [st["cards"][e.key][0] for e in ENTRIES[:5]] == [1] * 5
-    sch.rotate(ENTRIES, st, cfg(words_per_rotation=50, new_per_day=0), T0 + DAY + 2, random.Random(0))
-    assert [st["cards"][e.key][0] for e in ENTRIES[:5]] == [2] * 5
+    words = run(80, st)
+    assert sum(c[2] for c in st["cards"].values()) == len(words)
+
+
+def test_new_words_in_rank_order_and_daily_cap():
+    st = {}
+    words = run(200, st, cfg(new_per_day=7))
+    assert len(st["cards"]) == 7
+    assert sorted(st["cards"]) == sorted("w%d|noun" % i for i in range(7))
+    assert st["new_today"] == 7
+    run(40, st, cfg(new_per_day=7), t=T0 + DAY + 60)
+    assert len(st["cards"]) > 7  # the cap resets the next day
+
+
+def test_new_words_keep_coming_while_reviews_are_due():
+    st = {"cards": {e.key: [1, T0 - 2 * DAY, 1] for e in ENTRIES[:100]}}
+    run(100, st, cfg(new_per_day=1000))
+    new = len(st["cards"]) - 100
+    assert 10 <= new <= 40  # about NEW_SHARE of the non-reveal turns
+
+
+def test_promotion_follows_intervals():
+    st = {"cards": {ENTRIES[0].key: [0, T0, 1]}}
+    one = [ENTRIES[0]]
+    c = cfg(new_per_day=0)
+    assert sch.next_word(one, st, c, T0 + 1) == "w0"          # box 0 is due at once: ask
+    assert st["cards"]["w0|noun"][0] == 1
+    assert sch.next_word(one, st, c, T0 + 2) == "w0 (t0)"     # reveal
+    sch.next_word(one, st, c, T0 + 3600)                       # box 1 not due: early review
+    assert st["cards"]["w0|noun"][0] == 1
+    st.pop("reveal", None)
+    sch.next_word(one, st, c, T0 + 1 + DAY + 1)                # due after a day: promoted
+    assert st["cards"]["w0|noun"][0] == 2
 
 
 def test_box_capped():
-    st = {"cards": {ENTRIES[0].key: [sch.MAX_BOX, T0 - 400 * DAY, 9]}, "day": "x"}
-    sch.rotate(ENTRIES[:1], st, cfg(), T0, random.Random(0))
+    st = {"cards": {ENTRIES[0].key: [sch.MAX_BOX, T0 - 400 * DAY, 9]}}
+    sch.next_word(ENTRIES[:1], st, cfg(new_per_day=0), T0)
     assert st["cards"][ENTRIES[0].key][0] == sch.MAX_BOX
 
 
-def test_new_words_keep_a_share_when_many_are_due():
-    st = {"cards": {e.key: [1, T0 - 2 * DAY, 1] for e in ENTRIES[:100]}}
-    words = sch.rotate(ENTRIES, st, cfg(translation_probability=0.0), T0, random.Random(0))
-    assert len(words) == 20
-    new = [w for w in words if int(w[1:]) >= 100]
-    assert len(new) == 5
-
-
-def test_low_boxes_sampled_more_often():
+def test_low_boxes_asked_more_often():
     rng = random.Random(42)
     low = [(Entry("a%d" % i, "x", i + 1), [0, 0, 0]) for i in range(50)]
     high = [(Entry("b%d" % i, "x", i + 51), [5, 0, 0]) for i in range(50)]
     counts = {"a": 0, "b": 0}
-    for _ in range(300):
-        for e, _c in sch._weighted_sample(low + high, 10, rng):
-            counts[e.word[0]] += 1
-    assert counts["a"] > 2 * counts["b"]
+    for _ in range(3000):
+        counts[sch._pick_weighted(low + high, rng)[0].word[0]] += 1
+    assert counts["a"] > 3 * counts["b"]
 
 
-def test_translation_probability():
+def test_start_rank_skips_known_words():
     st = {}
-    always = sch.rotate(ENTRIES, st, cfg(translation_probability=1.0), T0, random.Random(0))
-    assert all("(" in w for w in always)
-    never = sch.rotate(ENTRIES, {}, cfg(translation_probability=0.0), T0, random.Random(0))
-    assert not any("(" in w for w in never)
+    run(30, st, cfg(start_rank=50))
+    assert all(int(k[1:].split("|")[0]) >= 49 for k in st["cards"])
+    s = sch.stats(ENTRIES, st, start_rank=50)
+    assert s["skipped"] == 49 and s["total_words"] == 151
+
+
+def test_nothing_to_show():
+    assert sch.next_word(ENTRIES, {}, cfg(new_per_day=0), T0) is None
+
+
+def test_reveal_of_word_no_longer_in_pack_is_dropped():
+    st = {"cards": {"gone|noun": [1, T0, 1]}, "reveal": "gone|noun"}
+    w = sch.next_word(ENTRIES, st, cfg(), T0)
+    assert w == "w0 (t0)" and "reveal" not in st
 
 
 def test_format():
@@ -89,15 +111,7 @@ def test_format():
     assert sch.fmt(Entry("aprender", "to learn", 1), False) == "aprender"
 
 
-def test_stats():
-    st = {}
-    sch.rotate(ENTRIES, st, cfg(), T0, random.Random(0))
-    s = sch.stats(ENTRIES, st)
-    assert s["words_seen"] == 20 and s["words_unseen"] == 180 and s["boxes"][0] == 20
-
-
 def test_clock_going_backwards_is_harmless():
     st = {}
-    sch.rotate(ENTRIES, st, cfg(), T0, random.Random(0))
-    words = sch.rotate(ENTRIES, st, cfg(), T0 - 10 * DAY, random.Random(0))
-    assert words
+    run(5, st)
+    assert run(5, st, t=T0 - 10 * DAY)

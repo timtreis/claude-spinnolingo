@@ -17,7 +17,8 @@ def main() -> int:
         from spinnolingo import engine, fsutil
 
         status, _ = engine.rotate_now(event)
-        if not status.startswith("skip: not enabled") and not status.startswith("skip: rotating"):
+        if os.environ.get("SPINNOLINGO_DEBUG") or not status.startswith(
+                ("ok", "skip: not enabled", "skip: word still waiting")):
             fsutil.log("%s: %s" % (event, status))
     except BaseException as e:  # noqa: BLE001 - a hook must never fail loudly
         try:

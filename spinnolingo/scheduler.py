@@ -1,100 +1,115 @@
-"""Leitner-style spaced exposure.
+"""Leitner-style spaced exposure, one word per turn.
 
-Every word that has been shown sits in a box 0..5. Box b becomes due again
-INTERVAL_DAYS[b] days after it was last shown. When a due word is put on the
-spinner it moves up one box. New words enter box 0 in frequency order, limited
-by a daily cap.
+Claude Code shows exactly one spinner word per turn, picked from the
+spinnerVerbs list when the turn starts. So spinnolingo writes a single word
+each time: the word written is the word shown, and every exposure the
+scheduler records really happened.
 
-Caveat: Claude Code gives no feedback about which spinner words a user read or
-knew, so a word is never demoted. This schedules exposure, not graded recall.
+Each turn is one of three steps:
+  new     the next unseen word in frequency order, with its translation
+  ask     a due word without its translation (retrieval practice) ...
+  reveal  ... followed on the next turn by the same word with its translation
 
-State per pack (kept compact because it is read on every prompt):
-    {"cards": {"<word>|<pos>": [box, last_shown_unix, times_shown]},
-     "day": "YYYY-MM-DD", "new_today": int}
+Seen words sit in boxes 0..5. Box b is due again INTERVAL_DAYS[b] days after
+it was last asked. Asking a due word moves it up one box. New words enter
+box 0, which is due immediately, so a new word is asked again soon after it
+is introduced. New words come in with probability NEW_SHARE per turn (always
+when nothing is due), up to a daily cap. Words ranked below the user's
+starting level are never shown.
+
+Caveat: Claude Code cannot tell whether the user read or knew a word, so a
+word is never moved down. This schedules exposure, not graded recall.
+
+State per pack:
+    {"cards": {"<word>|<pos>": [box, last_asked_unix, times_shown]},
+     "day": "YYYY-MM-DD", "new_today": int, "reveal": "<word>|<pos>" or absent}
 """
 
 from __future__ import annotations
 
 import random
 import time
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, Optional, Sequence
 
 from .packs import Entry
 
 INTERVAL_DAYS = (0, 1, 3, 7, 14, 30)
 MAX_BOX = len(INTERVAL_DAYS) - 1
 DAY = 86400.0
-
-
-def _weighted_sample(items: Sequence[Tuple[Entry, list]], k: int, rng: random.Random) -> List[Tuple[Entry, list]]:
-    """Sample k items without replacement, weight 1/(box+1) (Efraimidis-Spirakis)."""
-    if k <= 0:
-        return []
-    # key = u ** (1 / w) with w = 1 / (box + 1)
-    keyed = [(rng.random() ** (c[0] + 1), (e, c)) for e, c in items]
-    keyed.sort(key=lambda t: t[0], reverse=True)
-    return [item for _, item in keyed[:k]]
+NEW_SHARE = 0.3
 
 
 def is_due(card: list, now: float) -> bool:
-    box, last = card[0], card[1]
-    return now - last >= INTERVAL_DAYS[min(box, MAX_BOX)] * DAY
+    return now - card[1] >= INTERVAL_DAYS[min(card[0], MAX_BOX)] * DAY
 
 
 def fmt(entry: Entry, show_translation: bool) -> str:
     return "%s (%s)" % (entry.word, entry.translation) if show_translation else entry.word
 
 
-def rotate(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = None,
-           rng: random.Random = None) -> List[str]:
-    """Pick the next spinner words and update pstate in place.
+def _pick_weighted(items, rng: random.Random):
+    """One (entry, card) pair, weight 1/(box+1): lower boxes come up more often."""
+    weights = [1.0 / (c[0] + 1) for _, c in items]
+    return rng.choices(items, weights=weights, k=1)[0]
 
-    entries must be sorted by rank (most frequent first).
+
+def next_word(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = None,
+              rng: random.Random = None) -> Optional[str]:
+    """Choose the word for the next turn and update pstate in place.
+
+    entries must be sorted by rank. Returns the spinner string, or None if
+    there is nothing to show.
     """
     now = time.time() if now is None else now
     rng = rng or random.Random()
-    n = int(cfg["words_per_rotation"])
     cards = pstate.setdefault("cards", {})
+    by_key = {e.key: e for e in entries}
     today = time.strftime("%Y-%m-%d", time.localtime(now))
     if pstate.get("day") != today:
         pstate["day"] = today
         pstate["new_today"] = 0
 
+    # Step 3: reveal the answer to last turn's question.
+    reveal = pstate.pop("reveal", None)
+    if reveal in by_key and reveal in cards:
+        cards[reveal][2] += 1
+        return fmt(by_key[reveal], True)
+
+    start = int(cfg.get("start_rank", 1))
+    pool = [e for e in entries if e.rank >= start]
     due, waiting = [], []
-    for e in entries:
+    for e in pool:
         c = cards.get(e.key)
         if c is not None:
             (due if is_due(c, now) else waiting).append((e, c))
 
-    # Reviews come first, but a quarter of the slots stay open for new words.
-    remaining_new = max(0, int(cfg["new_per_day"]) - int(pstate.get("new_today", 0)))
-    n_new = min(remaining_new, max(n - len(due), n // 4))
-    new = [e for e in entries if e.key not in cards][:n_new]
+    new_left = int(pstate.get("new_today", 0)) < int(cfg["new_per_day"])
+    fresh = next((e for e in pool if e.key not in cards), None) if new_left else None
 
-    picked_due = _weighted_sample(due, n - len(new), rng)
-    # If there is still room, review not-yet-due words early (no promotion).
-    picked_early = _weighted_sample(waiting, n - len(new) - len(picked_due), rng)
+    # Step 1: introduce a new word.
+    if fresh is not None and (not due or rng.random() < NEW_SHARE):
+        cards[fresh.key] = [0, now, 1]
+        pstate["new_today"] = int(pstate.get("new_today", 0)) + 1
+        return fmt(fresh, True)
 
-    for e in new:
-        cards[e.key] = [0, now, 1]
-    pstate["new_today"] = int(pstate.get("new_today", 0)) + len(new)
-    for e, c in picked_due:
+    # Step 2: ask a due word (promote it), or review early if nothing is due.
+    if due:
+        e, c = _pick_weighted(due, rng)
         c[0] = min(c[0] + 1, MAX_BOX)
         c[1] = now
-        c[2] += 1
-    for e, c in picked_early:
-        c[2] += 1
-
-    p = float(cfg["translation_probability"])
-    chosen = new + [e for e, _ in picked_due] + [e for e, _ in picked_early]
-    words = [fmt(e, rng.random() < p) for e in chosen]
-    rng.shuffle(words)
-    return words
+    elif waiting:
+        e, c = _pick_weighted(waiting, rng)
+    else:
+        return None
+    c[2] += 1
+    pstate["reveal"] = e.key
+    return fmt(e, False)
 
 
-def stats(entries: Sequence[Entry], pstate: Dict) -> Dict:
+def stats(entries: Sequence[Entry], pstate: Dict, start_rank: int = 1) -> Dict:
     cards = pstate.get("cards", {})
-    keys = {e.key for e in entries}
+    pool = [e for e in entries if e.rank >= start_rank]
+    keys = {e.key for e in pool}
     boxes = [0] * (MAX_BOX + 1)
     shown = 0
     for k, c in cards.items():
@@ -103,9 +118,10 @@ def stats(entries: Sequence[Entry], pstate: Dict) -> Dict:
             shown += c[2]
     seen = sum(boxes)
     return {
-        "total_words": len(entries),
+        "total_words": len(pool),
+        "skipped": len(entries) - len(pool),
         "words_seen": seen,
-        "words_unseen": len(entries) - seen,
+        "words_unseen": len(pool) - seen,
         "times_shown": shown,
         "boxes": boxes,
         "new_today": pstate.get("new_today", 0) if pstate.get("day") == time.strftime("%Y-%m-%d") else 0,

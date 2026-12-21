@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """spinnolingo command line, used by the /spinnolingo:* skills.
 
-  cli.py setup [--pack ID] [--rotate-on prompt|session] [--words N]
-               [--new-per-day N] [--translation-probability P] [--mode replace|append]
+  cli.py setup [--pack ID] [--level beginner|intermediate|advanced | --start-rank N]
+               [--new-per-day N]
   cli.py disable
   cli.py stats
   cli.py switch PACK_ID
@@ -47,7 +47,7 @@ def _rotate_and_report(cfg):
     print("Settings file: %s" % paths.settings_path())
     print("Result: %s" % status)
     if words:
-        print("Spinner words now: " + ", ".join(words[:8]) + (" ..." if len(words) > 8 else ""))
+        print("First word, shown on your next message: " + words[0])
     return 0 if status.startswith("ok") else 1
 
 
@@ -57,9 +57,8 @@ def cmd_setup(args):
         return 1
     cfg = config.load()
     updates = {
-        "pack": args.pack, "rotate_on": args.rotate_on, "words_per_rotation": args.words,
-        "new_per_day": args.new_per_day, "translation_probability": args.translation_probability,
-        "mode": args.mode,
+        "pack": args.pack, "new_per_day": args.new_per_day,
+        "start_rank": config.LEVELS[args.level] if args.level else args.start_rank,
     }
     for k, v in updates.items():
         if v is not None:
@@ -116,9 +115,11 @@ def cmd_stats(_args):
         print("Pack %r not found." % cfg["pack"])
         return 1
     pstate = engine.load_state().get("packs", {}).get(pack.id, {})
-    s = scheduler.stats(pack.entries, pstate)
-    print("Pack: %s (%s)   enabled: %s   rotation: per %s"
-          % (pack.id, pack.meta.get("name", ""), cfg["enabled"], cfg["rotate_on"]))
+    s = scheduler.stats(pack.entries, pstate, cfg["start_rank"])
+    print("Pack: %s (%s)   enabled: %s" % (pack.id, pack.meta.get("name", ""), cfg["enabled"]))
+    if s["skipped"]:
+        print("Starting level: rank %d (the %d most frequent words are treated as known)"
+              % (cfg["start_rank"], s["skipped"]))
     pct = 100.0 * s["words_seen"] / s["total_words"] if s["total_words"] else 0.0
     print("Words seen: %d of %d (%.1f%%)   new today: %d of %d   total exposures: %d"
           % (s["words_seen"], s["total_words"], pct, s["new_today"], cfg["new_per_day"], s["times_shown"]))
@@ -147,11 +148,10 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("setup")
     s.add_argument("--pack")
-    s.add_argument("--rotate-on", choices=["prompt", "session"])
-    s.add_argument("--words", type=int)
+    lvl = s.add_mutually_exclusive_group()
+    lvl.add_argument("--level", choices=sorted(config.LEVELS, key=config.LEVELS.get))
+    lvl.add_argument("--start-rank", type=int)
     s.add_argument("--new-per-day", type=int)
-    s.add_argument("--translation-probability", type=float)
-    s.add_argument("--mode", choices=["replace", "append"])
     s.set_defaults(func=cmd_setup)
     sub.add_parser("disable").set_defaults(func=cmd_disable)
     sub.add_parser("stats").set_defaults(func=cmd_stats)

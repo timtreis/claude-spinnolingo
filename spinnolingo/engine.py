@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from typing import List, Optional, Tuple
 
 from . import config, fsutil, packs, paths, scheduler, settings_io
@@ -13,10 +15,16 @@ def load_state() -> dict:
 
 
 def rotate_now(event: str, cfg: Optional[dict] = None) -> Tuple[str, List[str]]:
-    """Pick new words and write them to settings.json. Returns (status, words).
+    """Write the next word to settings.json. Returns (status, [word]).
 
-    The whole read-rotate-save sequence holds a lock, so two Claude Code
-    sessions rotating at the same moment cannot overwrite each other's progress.
+    event is "prompt" (UserPromptSubmit), "session" (SessionStart) or a CLI
+    command such as "setup". Claude Code reloads settings with a short delay,
+    so a word written on one prompt appears one or two turns later (measured
+    with Claude Code 2.1.353; the order is kept). At session start, a word
+    that is already waiting is kept, so it is not skipped without being shown.
+
+    The whole read-pick-save sequence holds a lock, so two Claude Code
+    sessions at the same moment cannot overwrite each other's progress.
     """
     with fsutil.locked(paths.lock_path()) as ok:
         if not ok:
@@ -24,23 +32,32 @@ def rotate_now(event: str, cfg: Optional[dict] = None) -> Tuple[str, List[str]]:
         return _rotate(event, cfg)
 
 
+def _current_verbs() -> Optional[list]:
+    try:
+        raw = settings_io.get_raw(paths.settings_path().read_text(encoding="utf-8"))
+        return json.loads(raw).get("verbs") if raw else None
+    except (OSError, ValueError, AttributeError, settings_io.SettingsError):
+        return None
+
+
 def _rotate(event: str, cfg: Optional[dict]) -> Tuple[str, List[str]]:
     cfg = cfg or config.load()
     if not cfg["enabled"]:
         return "skip: not enabled (run /spinnolingo:setup)", []
-    if event == "prompt" and cfg["rotate_on"] != "prompt":
-        return "skip: rotating per session", []
     pack = packs.load(cfg["pack"])
     if pack is None or not pack.entries:
         return "skip: pack %r not found or empty" % cfg["pack"], []
     state = load_state()
+    last = state.get("last_written")
+    if event == "session" and last and _current_verbs() == last:
+        return "skip: word still waiting to be shown", []
     pstate = state.setdefault("packs", {}).setdefault(pack.id, {})
-    words = scheduler.rotate(pack.entries, pstate, cfg)
-    if not words:
-        return "skip: nothing to show (daily new-word cap is 0 and nothing to review)", []
-    status = settings_io.write_verbs(words, cfg["mode"], ours=state.get("last_written"))
+    word = scheduler.next_word(pack.entries, pstate, cfg)
+    if not word:
+        return "skip: nothing to show (daily new-word limit reached and nothing to review)", []
+    status = settings_io.write_verbs([word], "replace", ours=last)
     if status.startswith("ok"):
-        # Only record progress if the words actually reached the spinner.
-        state["last_written"] = words
+        # Only record progress if the word actually reached the spinner.
+        state["last_written"] = [word]
         fsutil.write_json(paths.state_path(), state)
-    return status, words
+    return status, [word]
