@@ -1,4 +1,4 @@
-<p align="center"><img src=".claude-plugin/icon.png" alt="spinnolingo logo: a green pixel-art bird" width="128"></p>
+![spinnolingo: learn Spanish from Claude Code's spinner](docs/social-preview.png)
 
 # spinnolingo
 
