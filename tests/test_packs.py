@@ -72,6 +72,7 @@ def test_folder_must_match_id(tmp_path):
     ("word\ttranslation\trank\n ser\tto be\t1\n", "spaces"),
     ("word\ttranslation\trank\n" + "a" * 25 + "\tx\t1\n", "word longer"),
     ("word\ttranslation\trank\nser\t" + "x" * 29 + "\t1\n", "translation longer"),
+    ("word\ttranslation\trank\nla\tthe (f.)\t1\n", "parentheses"),
     ("word\ttranslation\trank\nser\tto be\t1\nser\tto be\t2\n", "duplicate word"),
     ("word\ttranslation\trank\nser\tto be\t1\nestar\tto be\t1\n", "duplicate rank"),
     ("word\ttranslation\trank\tpart_of_speech\nser\tto be\t1\tthing\n", "part_of_speech"),

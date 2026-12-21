@@ -15,9 +15,8 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from . import paths
 
@@ -50,8 +49,7 @@ zh zu
 _SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 
-@dataclass(frozen=True)
-class Entry:
+class Entry(NamedTuple):
     word: str
     translation: str
     rank: int
@@ -62,8 +60,7 @@ class Entry:
         return self.word + "|" + self.pos
 
 
-@dataclass
-class Pack:
+class Pack(NamedTuple):
     id: str
     path: Path
     meta: dict
@@ -140,6 +137,9 @@ def read_words(path: Path) -> Tuple[List[Entry], List[str]]:
             continue
         if len(row["word"]) > MAX_WORD:
             problems.append("%s: word longer than %d characters" % (where, MAX_WORD))
+            bad = True
+        if "(" in row["translation"] or ")" in row["translation"]:
+            problems.append("%s: translation must not contain parentheses (the spinner adds them)" % where)
             bad = True
         if len(row["translation"]) > MAX_TRANSLATION:
             problems.append("%s: translation longer than %d characters" % (where, MAX_TRANSLATION))

@@ -14,9 +14,8 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, List, NamedTuple, Optional
 
 from . import fsutil, paths
 
@@ -29,16 +28,14 @@ class SettingsError(Exception):
     pass
 
 
-@dataclass
-class Member:
+class Member(NamedTuple):
     key: str
     key_start: int
     value_start: int
     value_end: int
 
 
-@dataclass
-class Layout:
+class Layout(NamedTuple):
     open_brace: int
     close_brace: int
     members: List[Member]

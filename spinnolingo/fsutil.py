@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -24,7 +23,9 @@ def atomic_write_text(path: Path, text: str) -> None:
         mode = target.stat().st_mode & 0o7777
     except FileNotFoundError:
         mode = None
-    fd, tmp = tempfile.mkstemp(dir=str(target.parent), prefix=".spinnolingo-", suffix=".tmp")
+    # Unique temp name in the same folder (tempfile is slow to import).
+    tmp = str(target.parent / (".%s.spinnolingo-%d-%d.tmp" % (target.name, os.getpid(), time.time_ns())))
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
