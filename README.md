@@ -8,7 +8,7 @@ Learn a language while Claude works. spinnolingo replaces the words on Claude Co
 
 It ships with the 5000 most frequent Spanish words for English speakers. Words come back on a spaced-repetition schedule, and you can add or replace the vocabulary with your own packs.
 
-<!-- GIF placeholder: docs/demo.gif -->
+![spinnolingo in Claude Code: the spinner shows "qué (what)", "un (a / an, m.)" and "ir (to go)" while Claude answers](docs/demo.gif)
 
 > **Claude Code only.** spinnolingo is a Claude Code plugin. It works in the terminal CLI and wherever Claude Code shows its spinner. It does nothing in claude.ai, the Claude apps or the API.
 
