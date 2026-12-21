@@ -1,0 +1,10 @@
+{
+  "name": "spinnolingo",
+  "version": "0.1.0",
+  "description": "Learn a language while Claude works: replaces the spinner words with target-language vocabulary plus translations, scheduled with spaced repetition.",
+  "author": {"name": "Tim Treis", "url": "https://github.com/timtreis"},
+  "homepage": "https://github.com/timtreis/claude-spinnolingo",
+  "repository": "https://github.com/timtreis/claude-spinnolingo",
+  "license": "MIT",
+  "keywords": ["language-learning", "vocabulary", "spanish", "spinner", "spaced-repetition"]
+}

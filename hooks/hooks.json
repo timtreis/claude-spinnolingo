@@ -1,0 +1,27 @@
+{
+  "description": "Write the next vocabulary word when Claude finishes a turn, and make sure a word is in place at session start. Prints nothing and never blocks.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" session",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" turn",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

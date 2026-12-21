@@ -1,0 +1,961 @@
+# Hand-written translations for en-es (original work, CC0-1.0).
+# word<TAB>part_of_speech (may be empty: keep the detected one)<TAB>translation
+# A translation of "-" drops the word. Keep translations short (<= 28 chars).
+#
+# Function words: Wiktionary describes rather than translates these.
+el	det	the, m.
+la	det	the, f.
+los	det	the, m. pl.
+las	det	the, f. pl.
+un	det	a / an, m.
+una	det	a / an, f.
+unos	det	some, m.
+unas	det	some, f.
+lo	pron	it / him
+me	pron	me / myself
+te	pron	you / yourself
+se	pron	himself / herself / itself
+le	pron	to him / to her
+les	pron	to them
+nos	pron	us / ourselves
+os	pron	you all, Spain
+yo	pron	I
+ti	pron	you, after a preposition
+ellos	pron	they, m.
+eso	pron	that
+esto	pron	this
+todos	pron	everyone / all
+otra	pron	another, f.
+conmigo	pron	with me
+contigo	pron	with you
+usted	pron	you, formal
+mi	det	my
+tu	det	your
+tus	det	your, pl.
+su	det	his / her / your / their
+que	conj	that / which
+muy	adv	very
+ni	conj	nor / not even
+sí	adv	yes
+buen	adj	good
+gran	adj	great / big
+quizás	adv	maybe
+cuanto	adv	as much as
+peor	adj	worse
+por	prep	for / by / through
+como	conj	like / as
+sobre	prep	about / on
+antes	adv	before
+pues	conj	well / so
+bajo	adj	low / under
+siquiera	adv	even
+aunque	conj	although
+además	adv	besides
+mucho	det	a lot / much
+otro	det	other / another
+ninguno	det	none / no
+cualquiera	pron	anyone / any
+#
+# Content words where Wiktionary's first sense is not the everyday one.
+hacer	verb	to do / to make
+poder	verb	can / to be able to
+querer	verb	to want / to love
+deber	verb	must / to owe
+pasar	verb	to happen / to pass
+llamar	verb	to call
+encontrar	verb	to find
+gustar	verb	to like / to please
+quedar	verb	to stay / to remain
+buscar	verb	to look for
+pedir	verb	to ask for
+conseguir	verb	to get / to achieve
+sacar	verb	to take out
+ganar	verb	to win / to earn
+significar	verb	to mean
+encantar	verb	to delight
+coger	verb	to take / to catch
+detener	verb	to stop / to arrest
+perdonar	verb	to forgive
+subir	verb	to go up
+confiar	verb	to trust
+referir	verb	to refer
+tirar	verb	to throw / to pull
+probar	verb	to try / to taste
+tratar	verb	to try / to treat
+contar	verb	to tell / to count
+llevar	verb	to carry / to take
+esperar	verb	to wait / to hope
+dejar	verb	to leave / to let
+sentar	verb	to sit
+robar	verb	to steal
+asegurar	verb	to make sure
+disculpar	verb	to excuse / to forgive
+tocar	verb	to touch / to play
+salir	verb	to go out / to leave
+despertar	verb	to wake up
+seguro	adj	sure / safe
+chico	noun	boy
+chica	noun	girl
+estado	noun	state
+hecho	noun	fact
+último	adj	last
+policía	noun	police
+rápido	adj	fast
+cariño	noun	darling / affection
+señora	noun	lady / Mrs.
+señor	noun	sir / mister
+señorita	noun	miss / young woman
+listo	adj	ready / clever
+jefe	noun	boss
+clase	noun	class
+fin	noun	end
+joven	adj	young
+juego	noun	game
+tierra	noun	earth / land
+cuenta	noun	bill / account
+prueba	noun	test / proof
+supuesto	adj	supposed
+dicho	adj	said
+mayor	adj	older / bigger
+próximo	adj	next
+hermoso	adj	beautiful
+idiota	noun	idiot
+muchacho	noun	boy / lad
+raro	adj	strange / rare
+sueño	noun	dream / sleep
+noticia	noun	news
+médico	noun	doctor
+real	adj	royal / real
+tonto	adj	silly / dumb
+asesino	noun	murderer
+viaje	noun	trip
+divertido	adj	fun
+ropa	noun	clothes
+lindo	adj	pretty / cute
+amiga	noun	friend, f.
+caballero	noun	gentleman
+sitio	noun	place / site
+vez	noun	time, occasion
+tiempo	noun	time / weather
+claro	adj	clear / of course
+mamá	noun	mom
+dios	noun	God
+tarde	adv	late / afternoon
+tío	noun	uncle / dude
+justo	adj	fair / just
+bueno	adj	good / well
+alto	adj	tall / high
+cerca	adv	near
+historia	noun	story / history
+camino	noun	path / way
+cuarto	noun	room / quarter
+perdón	noun	sorry / pardon
+afuera	adv	outside
+bastante	adv	enough / quite
+arriba	adv	up / above
+película	noun	movie / film
+maldito	adj	damned
+luego	adv	later / then
+tipo	noun	guy / type
+forma	noun	shape / way
+#
+# Dropped: spelling variants, fragments and readings that are not words to learn.
+mas	-	-
+dio	-	-
+vi	-	-
+mira	-	-
+aqui	-	-
+asi	-	-
+#
+# Ranks ~500-1100.
+cual	pron	which
+acerca	adv	about: acerca de
+trato	noun	deal / treatment
+campo	noun	field / countryside
+frente	noun	front / forehead
+pena	noun	pity / sorrow
+novia	noun	girlfriend / bride
+encima	adv	on top
+cámara	noun	camera / chamber
+mía	pron	mine, f.
+suyo	pron	his / hers / theirs
+tuya	pron	yours, f.
+tienda	noun	shop / tent
+compañero	noun	partner / mate
+maestro	noun	teacher / master
+guardar	verb	to keep / to save
+carrera	noun	career / race
+profesor	noun	teacher / professor
+recoger	verb	to pick up
+soltar	verb	to let go
+enterar	verb	to find out
+cena	noun	dinner
+marchar	verb	to leave / to go
+avión	noun	plane
+peligroso	adj	dangerous
+través	noun	through: a través
+salvo	prep	except / safe
+principio	noun	beginning / principle
+enemigo	noun	enemy
+revisar	verb	to check
+trasero	noun	butt / rear
+don	noun	Mr., title
+alejar	verb	to move away
+navidad	noun	Christmas
+tema	noun	topic / theme
+triste	adj	sad
+agarrar	verb	to grab
+pegar	verb	to hit / to stick
+fondo	noun	bottom / back
+matrimonio	noun	marriage
+tía	noun	aunt
+suelo	noun	floor / ground
+nervioso	adj	nervous
+agradable	adj	pleasant
+callar	verb	to be quiet
+dedo	noun	finger
+guardia	noun	guard
+partido	noun	match / party
+carne	noun	meat
+acostar	verb	to put to bed
+veras	noun	really: de veras
+algunos	pron	some, pl.
+partir	verb	to leave / to split
+juicio	noun	trial / judgement
+metro	noun	meter / subway
+muchos	pron	many
+admitir	verb	to admit
+avisar	verb	to warn / to tell
+gana	noun	desire: ganas
+otros	pron	others
+vídeo	noun	video
+estupendo	adj	great
+apagar	verb	to turn off
+respecto	noun	regard: respecto a
+alguna	pron	some, f.
+nena	noun	baby girl
+copa	noun	glass / cup
+apartamento	noun	apartment
+vistazo	noun	glance
+tardar	verb	to take time
+enamorado	adj	in love
+muchas	pron	many, f.
+menudo	adj	often: a menudo
+camión	noun	truck
+largar	verb	to leave / to get out
+contratar	verb	to hire
+responsable	adj	responsible
+encantado	adj	delighted
+repente	noun	suddenly: de repente
+acaso	adv	perhaps
+quieto	adj	still
+llenar	verb	to fill
+enamorar	verb	to make fall in love
+tontería	noun	nonsense
+diario	adj	daily / diary
+tiro	noun	shot
+menor	adj	younger / minor
+rendir	verb	to give up
+aguantar	verb	to stand / to hold
+superar	verb	to overcome
+cuántas	pron	how many, f.
+vacaciones	noun	vacation
+toma	-	-
+lamento	-	-
+llama	-	-
+juro	-	-
+amo	-	-
+ama	-	-
+hace	-	-
+escucha	-	-
+manos	-	-
+tony	-	-
+the	-	-
+you	-	-
+#
+# Ranks ~1100-5000.
+rayo	noun	lightning bolt / ray
+especialmente	adv	especially
+cabo	noun	corporal / cape
+encender	verb	to turn on / to light
+cadáver	noun	corpse
+quiénes	pron	who
+apoyar	verb	to support
+cinta	noun	tape / ribbon
+pecho	noun	chest
+fuente	noun	fountain / source
+detente	-	-
+mejorar	verb	to improve
+truco	noun	trick
+montar	verb	to ride / to mount
+ocupado	adj	busy
+pastel	noun	cake
+dato	noun	fact / piece of data
+caro	adj	expensive
+propiedad	noun	property
+maría	-	-
+señoría	noun	your honor
+disco	noun	disc / record
+época	noun	time / era
+papa	noun	pope / potato
+enfermera	noun	nurse
+atrapado	adj	trapped
+arriesgar	verb	to risk
+pago	noun	payment
+explotar	verb	to explode / to exploit
+mentiroso	adj	lying / liar
+muchísimo	adv	very much
+cabrón	-	-
+jurado	noun	jury
+charles	-	-
+humor	noun	humor / mood
+escenario	noun	stage
+queda	-	-
+campamento	noun	camp
+criar	verb	to raise
+discurso	noun	speech
+adn	noun	DNA
+lucir	verb	to look / to shine
+baja	-	-
+sencillo	adj	simple
+romo	-	-
+efectivo	adj	effective / cash
+mio	-	-
+libra	noun	pound
+provocar	verb	to cause / to provoke
+personaje	noun	character
+vaso	noun	glass
+apurar	verb	to hurry
+resistir	verb	to resist
+muñeca	noun	doll / wrist
+harto	adj	fed up
+pesado	adj	heavy
+sabio	adj	wise
+lío	noun	mess / trouble
+pete	-	-
+doctora	noun	doctor
+mama	-	-
+mundial	adj	world / worldwide
+lisa	-	-
+carro	noun	car / cart
+rastro	noun	trace / trail
+ignorar	verb	to ignore
+cura	noun	cure / priest
+acostumbrar	verb	to get used to
+celular	noun	cell phone
+asistente	noun	assistant
+centavo	noun	cent
+aparte	adv	apart / aside
+muchacha	noun	girl
+bravo	adj	brave / fierce
+milla	noun	mile
+habla	-	-
+japonés	adj	Japanese
+desgracia	noun	misfortune
+grito	noun	scream / shout
+poquito	adv	a little bit
+ruta	noun	route
+armario	noun	closet / wardrobe
+plano	noun	plan / map
+cuadro	noun	painting / picture
+impedir	verb	to prevent
+despacho	noun	office
+comportar	verb	to behave
+patrón	noun	boss / pattern
+celda	noun	cell
+encerrado	adj	locked up
+amarillo	adj	yellow
+acabado	adj	finished
+ja	intj	ha
+cristal	noun	glass / crystal
+mínimo	adj	minimum
+luca	-	-
+placa	noun	badge / plate
+franco	adj	frank
+encajar	verb	to fit
+conciencia	noun	conscience / awareness
+término	noun	term / end
+tomo	-	-
+impuesto	noun	tax
+animar	verb	to cheer up / to encourage
+rodear	verb	to surround
+preocupación	noun	worry
+joya	noun	jewel
+actitud	noun	attitude
+palo	noun	stick
+emocionante	adj	exciting
+debido	adj	due
+recurso	noun	resource
+competencia	noun	competition
+espacial	adj	space / spatial
+moto	noun	motorbike
+alerta	noun	alert
+ensayo	noun	rehearsal / essay
+oreja	noun	ear
+jo	intj	gosh
+aguanta	-	-
+comprometer	verb	to commit
+demanda	noun	lawsuit / demand
+súper	adj	super
+aquello	pron	that
+solar	-	-
+cristo	noun	Christ
+socorro	intj	help
+suelto	adj	loose
+actual	adj	current
+fabuloso	adj	fabulous
+miss	-	-
+guau	intj	wow / woof
+portar	verb	to behave / to carry
+nuevamente	adv	again
+cañón	noun	cannon / canyon
+cuán	adv	how
+lidiar	verb	to deal with
+masa	noun	mass / dough
+expediente	noun	file / record
+arreglo	noun	arrangement / deal
+concurso	noun	contest
+tripulación	noun	crew
+distinto	adj	different
+confianza	noun	trust / confidence
+archivo	noun	file
+entrenador	noun	coach / trainer
+perseguir	verb	to chase / to pursue
+reloj	noun	clock / watch
+aburrido	adj	bored / boring
+lengua	noun	tongue / language
+arrancar	verb	to start / to pull out
+vigilancia	noun	surveillance
+escritorio	noun	desk
+burlar	verb	to mock
+apetecer	verb	to feel like
+guión	noun	script
+adios	-	-
+champán	noun	champagne
+batería	noun	battery / drum kit
+añadir	verb	to add
+tina	noun	tub / bathtub
+partida	noun	game / departure
+biblia	noun	Bible
+dispositivo	noun	device
+tender	verb	to tend / to hang out
+armar	verb	to assemble / to arm
+japón	-	-
+hambriento	adj	hungry
+anotar	verb	to write down / to score
+cierre	noun	closing / zipper
+ánimo	noun	spirit / courage
+tarta	noun	cake
+malo	adj	bad
+egoísta	adj	selfish
+acceder	verb	to agree / to access
+ud	-	-
+timar	verb	to swindle
+excelencia	noun	excellence
+pluma	noun	feather / pen
+vaquero	noun	cowboy
+reparar	verb	to repair / to fix
+policial	adj	police
+corredor	noun	runner / corridor
+antecedente	noun	record / background
+pasa	-	-
+limpieza	noun	cleaning
+desayunar	verb	to have breakfast
+diamantes	-	-
+arrepentirse	verb	to regret / to repent
+gota	noun	drop
+publicidad	noun	advertising
+emplear	verb	to use / to employ
+infantil	adj	children's / childish
+capa	noun	layer / cape
+oración	noun	prayer / sentence
+hechizo	noun	spell
+profundamente	adv	deeply
+auxilio	noun	help
+debilidad	noun	weakness
+piedad	noun	mercy
+heroína	noun	heroine / heroin
+receta	noun	recipe / prescription
+muelle	noun	dock / pier
+caramelo	noun	candy
+sujetar	verb	to hold / to fasten
+urgencia	noun	emergency / urgency
+acostumbrado	adj	accustomed / used to
+multitud	noun	crowd
+trata	-	-
+demandar	verb	to sue
+verdaderamente	adv	truly
+enhorabuena	intj	congratulations
+fracaso	noun	failure
+caray	intj	gosh
+coraje	noun	courage / anger
+leal	adj	loyal
+cuartel	noun	barracks / headquarters
+tira	-	-
+comisión	noun	commission
+mm	-	-
+ocurrido	-	-
+exponer	verb	to expose / to exhibit
+oculto	adj	hidden
+aparato	noun	device
+esforzar	verb	to make an effort
+revés	noun	reverse / setback
+denunciar	verb	to report / to denounce
+bebe	-	-
+plazo	noun	deadline / term
+saca	-	-
+decidido	adj	determined
+conjunto	noun	set / group
+escala	noun	scale / stopover
+respiración	noun	breathing
+delincuente	noun	criminal
+disponer	verb	to have / to arrange
+vago	adj	lazy / vague
+fianza	noun	bail / deposit
+distraer	verb	to distract
+aplicar	verb	to apply
+berlín	-	-
+suministro	noun	supply
+escolar	adj	school / student
+cabra	noun	goat
+apresurar	verb	to hurry / to rush
+rob	-	-
+saludable	adj	healthy
+entendido	adj	understood
+músculo	noun	muscle
+señalar	verb	to point / to point out
+traficante	noun	dealer / trafficker
+cavar	verb	to dig
+casero	adj	homemade
+logro	noun	achievement
+lesión	noun	injury
+importe	noun	amount
+cajón	noun	drawer
+am	-	-
+emborrachar	verb	to get drunk
+césar	-	-
+exposición	noun	exhibition / exposure
+ubicación	noun	location
+impulso	noun	impulse
+boy	-	-
+desmayar	verb	to faint
+convenir	verb	to suit / to agree
+vagabundo	noun	homeless person / tramp
+we	-	-
+audición	noun	audition / hearing
+miguel	-	-
+pila	noun	battery / pile
+significado	noun	meaning
+ingreso	noun	income / admission
+perrito	noun	puppy
+cohete	noun	rocket
+fastidiar	verb	to annoy / to bother
+tejido	noun	tissue / fabric
+luchador	noun	fighter / wrestler
+alguacil	noun	sheriff / bailiff
+pensión	noun	pension / guesthouse
+encubierto	adj	undercover
+tonelada	noun	ton
+house	-	-
+quejar	-	-
+luis	-	-
+argumento	noun	reasoning / plot
+oponer	verb	to oppose
+cortado	adj	cut
+conspiración	noun	conspiracy
+campesino	noun	peasant / farmer
+acostado	adj	lying down / in bed
+cubo	noun	bucket / cube
+enfermar	verb	to get sick
+pasaje	noun	ticket / passage
+facultad	noun	faculty / ability
+honrado	adj	honest / honored
+ceder	verb	to give in / to yield
+captar	verb	to grasp / to pick up
+recorrer	verb	to travel / to go through
+presentimiento	noun	hunch / premonition
+nelson	-	-
+escritura	noun	writing
+admirador	noun	admirer
+licor	noun	liquor
+prender	verb	to turn on / to light
+provenir	verb	to come from
+cretino	noun	idiot / cretin
+ingresar	verb	to enter / to be admitted
+corea	-	-
+lavado	noun	washing
+azar	noun	chance
+soledad	noun	loneliness / solitude
+vera	-	-
+volante	noun	steering wheel / flyer
+duelo	noun	duel / mourning
+fiar	verb	to trust
+presa	noun	prey / dam
+suelta	-	-
+mercancía	noun	goods
+detestar	verb	to hate
+apuro	noun	trouble / hurry
+dramático	adj	dramatic
+bloque	noun	block
+presidenta	noun	president
+reclamar	verb	to claim / to complain
+grasa	noun	fat / grease
+bo	-	-
+ji	-	-
+amoroso	adj	loving
+be	-	-
+goma	noun	rubber / eraser
+vale	intj	okay
+matrícula	noun	registration / license plate
+combatir	verb	to fight
+modales	noun	manners
+pendejo	-	-
+opuesto	adj	opposite
+cifra	noun	figure / number
+agotado	adj	exhausted / sold out
+despegar	verb	to take off
+lance	-	-
+repartir	verb	to hand out / to deal
+taco	noun	taco / swear word
+canalla	noun	scoundrel
+bailarina	noun	ballerina / dancer
+tara	-	-
+granada	noun	grenade / pomegranate
+recuperación	noun	recovery
+paro	noun	unemployment / strike
+tomado	adj	taken
+directora	-	-
+tejado	noun	roof
+prima	noun	cousin
+moreno	adj	brown-haired / dark-skinned
+aliviar	verb	to relieve
+agachar	verb	to duck / to bend down
+manda	-	-
+puesta	-	-
+brasil	-	-
+herencia	noun	inheritance
+vano	adj	vain
+amiguito	noun	buddy
+recompensar	verb	to reward
+sacudir	verb	to shake
+agallas	noun	guts
+bancario	adj	banking
+primario	adj	primary
+sereno	adj	calm
+cómico	adj	funny
+brigada	noun	squad
+pálido	adj	pale
+equilibrio	noun	balance
+can	-	-
+insinuar	verb	to insinuate
+fruto	noun	fruit
+demorar	verb	to delay
+mocoso	noun	brat
+bono	noun	bonus / voucher
+varón	noun	male
+maldad	noun	evil
+elegido	noun	chosen one
+juzgado	noun	court
+portátil	noun	laptop
+vestuario	noun	wardrobe / locker room
+medicación	noun	medication
+claudia	-	-
+formulario	noun	form
+carmen	-	-
+vínculo	noun	bond / link
+basta	intj	enough
+millonario	noun	millionaire
+refresco	noun	soft drink
+acosar	verb	to harass
+fría	-	-
+sostén	noun	bra / support
+discreto	adj	discreet
+caravana	noun	caravan
+pm	-	-
+sanguíneo	adj	blood
+picante	adj	spicy
+intruso	noun	intruder
+justamente	adv	exactly
+zapatilla	noun	sneaker / slipper
+atrasado	adj	late / behind
+desafortunado	adj	unlucky / unfortunate
+antigüedad	noun	antique / antiquity
+cobertura	noun	coverage
+anda	intj	come on
+intercambiar	verb	to exchange
+subterráneo	adj	underground
+cuba	-	-
+bailarín	noun	dancer
+puñetazo	noun	punch
+guardado	-	-
+portada	noun	cover / front page
+palma	noun	palm
+soborno	noun	bribe
+navaja	noun	pocketknife
+estimar	verb	to estimate / to esteem
+refrigerador	noun	refrigerator
+sobrar	verb	to be left over
+lola	-	-
+escoria	noun	scum
+contador	noun	accountant / counter
+marta	-	-
+pescador	noun	fisherman
+callejero	adj	stray / street
+tenia	-	-
+arreglado	adj	fixed / arranged
+misericordia	noun	mercy
+cría	noun	offspring / baby animal
+acertar	verb	to get it right
+asilo	noun	asylum / nursing home
+grey	-	-
+doncella	noun	maiden
+aferrar	verb	to cling
+reparación	noun	repair
+educado	adj	polite
+concernir	verb	to concern
+embarazar	verb	to make pregnant
+frasco	noun	jar
+muera	-	-
+verga	-	-
+tubería	noun	pipe / plumbing
+acompañante	noun	companion
+sida	noun	AIDS
+maligno	adj	evil / malignant
+escalar	verb	to climb
+reja	noun	bars
+quema	noun	burning
+sanar	verb	to heal
+latino	adj	Latino / Latin
+pega	-	-
+batido	noun	milkshake
+sospecho	-	-
+entretenimiento	noun	entertainment
+trueno	noun	thunder
+maldecir	verb	to curse
+hope	-	-
+chi	-	-
+resfriado	noun	cold
+jorge	-	-
+interruptor	noun	switch
+localización	noun	location
+cabreado	adj	angry
+mula	noun	mule
+determinado	adj	certain / determined
+pelotón	noun	platoon
+espectro	noun	ghost / spectrum
+descuidado	adj	careless
+autógrafo	noun	autograph
+antepasado	noun	ancestor
+violador	noun	rapist
+chulo	adj	cool
+comparado	-	-
+colorado	adj	red
+rompecabezas	noun	puzzle
+pica	-	-
+uds	-	-
+cultural	-	-
+bufete	noun	law firm
+sellar	verb	to seal
+confiable	adj	reliable / trustworthy
+picado	adj	chopped
+dueña	noun	owner
+reactor	-	-
+bay	-	-
+madrugada	noun	early morning
+beca	noun	scholarship
+presumir	verb	to show off
+reflejo	noun	reflection / reflex
+linterna	noun	flashlight / lantern
+revisión	noun	review / check-up
+ruptura	noun	breakup / rupture
+persecución	noun	chase / persecution
+precisar	verb	to need / to specify
+basurero	noun	garbage man / trash can
+esclava	noun	slave
+ciega	-	-
+destinar	verb	to assign
+género	noun	gender / kind
+pajarito	noun	little bird
+porro	noun	joint
+catalina	-	-
+irlanda	-	-
+tocado	adj	touched
+molar	verb	to be cool
+consistir	verb	to consist
+mozo	noun	young man / waiter
+inodoro	noun	toilet
+desvanecer	verb	to fade
+arturo	-	-
+bóveda	noun	vault
+tramar	verb	to plot
+diminuto	adj	tiny
+carolina	-	-
+decano	noun	dean
+pegado	adj	stuck
+variar	verb	to vary
+ganso	noun	goose
+napoleón	-	-
+certificar	verb	to certify
+calzoncillo	noun	underpants
+finanzas	noun	finances
+lanza	noun	spear
+laboral	adj	work-related
+anochecer	verb	to get dark
+cumplido	noun	compliment
+seso	noun	brain
+matanza	noun	slaughter
+morar	verb	to dwell
+datar	verb	to date
+ajustado	adj	tight
+cristina	-	-
+manifestación	noun	demonstration
+incumbencia	noun	concern
+extensión	noun	extension
+frustrado	adj	frustrated
+bloqueado	adj	blocked
+amigable	adj	friendly
+reparto	noun	cast / delivery
+canso	-	-
+maquinar	verb	to scheme
+tinto	adj	red
+ubicar	verb	to locate
+cereza	noun	cherry
+redada	noun	raid
+contable	noun	accountant
+atraco	noun	robbery
+suyas	-	-
+colar	verb	to strain
+ahogado	adj	drowned
+vagar	verb	to wander
+abogar	verb	to advocate
+ligar	verb	to flirt / to tie
+trama	noun	plot
+velar	verb	to watch over
+ejemplar	noun	copy
+desesperadamente	adv	desperately
+domicilio	noun	home / address
+holandés	adj	Dutch
+patricia	-	-
+plegaria	noun	prayer
+peón	noun	laborer / pawn
+acantilado	noun	cliff
+bombón	noun	chocolate
+nasa	-	-
+ramón	-	-
+siniestro	adj	sinister
+hábil	adj	skillful
+animado	adj	lively
+protesto	-	-
+martín	-	-
+cabalgar	verb	to ride
+halar	verb	to pull
+sede	noun	headquarters
+medicar	verb	to medicate
+encuesta	noun	survey
+desconocer	verb	to not know
+envidiar	verb	to envy
+malinterpretar	verb	to misinterpret
+moro	noun	Moor
+estanque	noun	pond
+comodidad	noun	comfort
+perverso	adj	wicked
+fernando	-	-
+culpabilidad	noun	guilt
+hechicero	noun	sorcerer
+pasto	noun	grass
+hércules	-	-
+quita	-	-
+alucinante	adj	amazing
+quiebra	noun	bankruptcy
+hood	-	-
+rupia	noun	rupee
+plateado	adj	silver
+rondar	verb	to hang around
+remar	verb	to row
+estante	noun	shelf
+pegajoso	adj	sticky
+colapsar	verb	to collapse
+desarmado	adj	unarmed
+mateo	-	-
+arrodillar	verb	to kneel
+tripa	noun	gut
+simón	-	-
+tope	noun	limit
+et	-	-
+satanás	noun	Satan
+salvavidas	noun	lifesaver / life jacket
+recluta	noun	recruit
+apartado	noun	section
+desesperar	verb	to despair
+patán	noun	lout
+farsa	noun	farce
+panqueque	noun	pancake
+bollo	noun	bun
+finca	noun	farm / property
+gemela	-	-
+emocionar	verb	to excite / to move
+ética	noun	ethics
+conmoción	noun	shock
+atardecer	noun	sunset
+sumamente	adv	extremely
+verónica	-	-
+enmienda	noun	amendment
+acosador	noun	stalker / bully
+alabado	adj	praised
+elevador	noun	elevator
+racha	noun	streak
+zarpar	verb	to set sail
+dondequiera	adv	wherever
+pulgada	noun	inch
+infernal	adj	hellish
+allanamiento	noun	raid
+manchar	verb	to stain
+rodaje	noun	filming
+dactilar	adj	finger
+obstante	-	-
+papás	noun	parents
+capricho	noun	whim
+radiografía	noun	x-ray
+forastero	noun	outsider
+fijamente	adv	intently
+topar	verb	to bump into
+respectar	verb	to concern
+detonador	noun	detonator
+peluche	noun	stuffed animal
+acta	noun	record / minutes
+recipiente	noun	container
+derrame	noun	spill
+fósforo	noun	match
+delantera	noun	front
+mamada	-	-
+fosa	noun	pit / grave
+sensibilidad	noun	sensitivity
+fi	-	-
+sapo	noun	toad
+céntimo	noun	cent
+che	intj	hey
+adán	-	-
+dea	-	-
+contestador	noun	answering machine
+casillero	noun	locker
+porche	noun	porch
+predicador	noun	preacher
+levantado	adj	up / raised
+correa	noun	strap / leash
+simpatía	noun	friendliness
+yarda	noun	yard
+ático	noun	attic / penthouse
+farmacéutico	adj	pharmaceutical / pharmacist
+capitana	noun	captain, f.
+off	-	-
+sentada	noun	sit-in
+indiana	-	-
+right	-	-
+tapadera	noun	cover / front
+raja	-	-
+po	-	-
+cao	-	-
+sencillamente	adv	simply
+retirado	adj	retired
+torno	noun	around: en torno a
+acondicionado	adj	air-conditioned

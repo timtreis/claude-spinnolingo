@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "en-es",
+  "target": "es",
+  "gloss": "en",
+  "name": "Spanish: 5000 most frequent words (English glosses)",
+  "description": "The 5000 most frequent Spanish words in film and TV subtitles, as dictionary forms, with short English translations.",
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "sources": [
+    {
+      "name": "FrequencyWords (OpenSubtitles 2018, Spanish)",
+      "url": "https://github.com/hermitdave/FrequencyWords",
+      "license": "CC-BY-SA-4.0",
+      "notes": "Word frequencies and ranking."
+    },
+    {
+      "name": "Universal Dependencies Spanish AnCora treebank",
+      "url": "https://github.com/UniversalDependencies/UD_Spanish-AnCora",
+      "license": "CC-BY-4.0",
+      "notes": "Lemma and part-of-speech probabilities used to merge inflected forms."
+    },
+    {
+      "name": "Universal Dependencies Spanish GSD treebank",
+      "url": "https://github.com/UniversalDependencies/UD_Spanish-GSD",
+      "license": "CC-BY-SA-4.0",
+      "notes": "Lemma and part-of-speech probabilities used to merge inflected forms."
+    },
+    {
+      "name": "English Wiktionary via kaikki.org (Wiktextract)",
+      "url": "https://kaikki.org/dictionary/Spanish/",
+      "license": "CC-BY-SA-4.0",
+      "notes": "Translations, shortened to their first meaning."
+    },
+    {
+      "name": "spinnolingo maintainers",
+      "url": "https://github.com/timtreis/claude-spinnolingo/blob/main/tools/overrides/en-es.tsv",
+      "license": "CC0-1.0",
+      "notes": "Hand-written translations replacing unsuitable dictionary glosses."
+    }
+  ],
+  "maintainers": [
+    {"name": "Tim Treis", "github": "timtreis"}
+  ]
+}
