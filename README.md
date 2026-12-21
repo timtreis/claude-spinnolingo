@@ -51,6 +51,16 @@ Claude Code reads the spinner words from the `spinnerVerbs` key of `~/.claude/se
 
 **Active recall.** By default each word shows its translation half the time, so you sometimes have to remember it yourself.
 
+## What it runs and changes
+
+| | |
+| --- | --- |
+| **Runs** | `python3 scripts/rotate.py` from the plugin folder at session start and on every prompt (hooks), and `python3 scripts/cli.py` when you use a `/spinnolingo:*` command. Python standard library only, no packages are installed. |
+| **Writes** | The `spinnerVerbs` key in `~/.claude/settings.json`, and its own files in `~/.claude/spinnolingo/`: `config.json`, `state.json` (learning progress), `backup.json` (your original spinner), `spinnolingo.log` and a `.lock` file. If `CLAUDE_CONFIG_DIR` is set, both locations are inside that folder instead. |
+| **Reads** | `settings.json` and the language packs. |
+| **Network** | None. Nothing is sent or fetched. |
+| **Claude's context** | Nothing. The hooks print no output, so they add no tokens to your conversations. |
+
 ## Settings
 
 Stored in `~/.claude/spinnolingo/config.json`. Setup writes them for you, but you can also edit the file.
@@ -121,6 +131,12 @@ claude --plugin-dir .
 ```
 
 (Claude Code itself still reads your real settings in that run. To watch the words appear in the spinner without touching them, also set `CLAUDE_CONFIG_DIR=/tmp/sb` and point `SPINNOLINGO_SETTINGS_PATH` at `/tmp/sb/settings.json`.)
+
+### Releasing
+
+1. Bump `version` in `.claude-plugin/plugin.json`. Users only receive updates when it changes.
+2. Merge to `main`, then tag with `claude plugin tag --push` (creates `spinnolingo--v<version>`).
+3. Create a GitHub release from the tag with **Generate release notes**. PR labels (`pack`, `enhancement`, `bug`) sort the notes into sections, see `.github/release.yml`.
 
 ## License
 
