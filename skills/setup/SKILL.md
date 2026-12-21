@@ -15,4 +15,4 @@ Set up spinnolingo, which writes vocabulary into the `spinnerVerbs` key of the u
    - Level: `beginner` (start with the most frequent words, default), `intermediate` (skip the 500 most frequent words) or `advanced` (skip the 1500 most frequent words).
    - New words per day (default 20).
 4. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cli.py" setup --pack <id> --level <level> --new-per-day <n>`.
-5. Report the result in two or three short lines. Explain that one word appears on the spinner per message: new words come with their translation, review words appear alone first and with their translation on the next message. Mention that `/spinnolingo:stats` shows progress and `/spinnolingo:disable` restores the original spinner, and that they should run disable before uninstalling the plugin.
+5. Report the result in two or three short lines. Explain that one word with its translation appears on the spinner per message, and that words come back on a spaced-repetition schedule. Mention that `/spinnolingo:stats` shows progress and `/spinnolingo:disable` restores the original spinner, and that they should run disable before uninstalling the plugin.

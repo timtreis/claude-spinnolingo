@@ -1,17 +1,25 @@
 {
-  "description": "Rotate spinner vocabulary at session start and on each prompt. Prints nothing and never blocks.",
+  "description": "Write the next vocabulary word when Claude finishes a turn, and make sure a word is in place at session start. Prints nothing and never blocks.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" session", "timeout": 5}
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" session",
+            "timeout": 5
+          }
         ]
       }
     ],
-    "UserPromptSubmit": [
+    "Stop": [
       {
         "hooks": [
-          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" prompt", "timeout": 5}
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/rotate.py\" turn",
+            "timeout": 5
+          }
         ]
       }
     ]

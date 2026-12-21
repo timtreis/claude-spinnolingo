@@ -1,4 +1,5 @@
 import random
+import re
 
 from spinnolingo import scheduler as sch
 from spinnolingo.config import DEFAULTS
@@ -27,12 +28,19 @@ def test_one_word_per_turn_and_first_word_is_new_with_translation():
     assert st["new_today"] == 1
 
 
-def test_ask_is_followed_by_reveal():
-    st = {}
-    words = run(60, st)
-    for a, b in zip(words, words[1:]):
-        if "(" not in a:  # a question...
-            assert b == "%s (%s)" % (a, "t" + a[1:])  # ...is answered on the next turn
+def test_every_word_shows_its_translation():
+    words = run(80, {})
+    assert all(re.fullmatch(r"w(\d+) \(t\1\)", w) for w in words)
+
+
+def test_no_word_twice_in_a_row():
+    words = run(300, {}, cfg(new_per_day=5))
+    assert all(a != b for a, b in zip(words, words[1:]))
+
+
+def test_single_known_word_still_shows():
+    st = {"cards": {ENTRIES[0].key: [1, T0, 1]}, "last": ENTRIES[0].key}
+    assert sch.next_word(ENTRIES[:1], st, cfg(new_per_day=0), T0 + 5) == "w0 (t0)"
 
 
 def test_every_shown_word_is_counted_exactly_once():
@@ -55,19 +63,17 @@ def test_new_words_keep_coming_while_reviews_are_due():
     st = {"cards": {e.key: [1, T0 - 2 * DAY, 1] for e in ENTRIES[:100]}}
     run(100, st, cfg(new_per_day=1000))
     new = len(st["cards"]) - 100
-    assert 10 <= new <= 40  # about NEW_SHARE of the non-reveal turns
+    assert 15 <= new <= 45  # about NEW_SHARE of the turns
 
 
 def test_promotion_follows_intervals():
     st = {"cards": {ENTRIES[0].key: [0, T0, 1]}}
     one = [ENTRIES[0]]
     c = cfg(new_per_day=0)
-    assert sch.next_word(one, st, c, T0 + 1) == "w0"          # box 0 is due at once: ask
+    assert sch.next_word(one, st, c, T0 + 1) == "w0 (t0)"     # box 0 is due at once
     assert st["cards"]["w0|noun"][0] == 1
-    assert sch.next_word(one, st, c, T0 + 2) == "w0 (t0)"     # reveal
     sch.next_word(one, st, c, T0 + 3600)                       # box 1 not due: early review
     assert st["cards"]["w0|noun"][0] == 1
-    st.pop("reveal", None)
     sch.next_word(one, st, c, T0 + 1 + DAY + 1)                # due after a day: promoted
     assert st["cards"]["w0|noun"][0] == 2
 
@@ -78,7 +84,7 @@ def test_box_capped():
     assert st["cards"][ENTRIES[0].key][0] == sch.MAX_BOX
 
 
-def test_low_boxes_asked_more_often():
+def test_low_boxes_shown_more_often():
     rng = random.Random(42)
     low = [(Entry("a%d" % i, "x", i + 1), [0, 0, 0]) for i in range(50)]
     high = [(Entry("b%d" % i, "x", i + 51), [5, 0, 0]) for i in range(50)]
@@ -100,15 +106,8 @@ def test_nothing_to_show():
     assert sch.next_word(ENTRIES, {}, cfg(new_per_day=0), T0) is None
 
 
-def test_reveal_of_word_no_longer_in_pack_is_dropped():
-    st = {"cards": {"gone|noun": [1, T0, 1]}, "reveal": "gone|noun"}
-    w = sch.next_word(ENTRIES, st, cfg(), T0)
-    assert w == "w0 (t0)" and "reveal" not in st
-
-
 def test_format():
-    assert sch.fmt(Entry("aprender", "to learn", 1), True) == "aprender (to learn)"
-    assert sch.fmt(Entry("aprender", "to learn", 1), False) == "aprender"
+    assert sch.fmt(Entry("aprender", "to learn", 1)) == "aprender (to learn)"
 
 
 def test_clock_going_backwards_is_harmless():

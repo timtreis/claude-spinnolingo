@@ -1,19 +1,18 @@
 """Leitner-style spaced exposure, one word per turn.
 
-Claude Code shows exactly one spinner word per turn, picked from the
-spinnerVerbs list when the turn starts. So spinnolingo writes a single word
-each time: the word written is the word shown, and every exposure the
-scheduler records really happened.
+Claude Code shows exactly one spinner word per turn, and every turn (in any
+window) runs the hook once. So spinnolingo writes one word per turn. In a
+single window each written word is shown exactly once; with several windows
+a word can be shown twice or not at all, which evens out over many turns. Each word is shown with its translation, so it makes sense
+on its own in whichever window it appears.
 
-Each turn is one of three steps:
-  new     the next unseen word in frequency order, with its translation
-  ask     a due word without its translation (retrieval practice) ...
-  reveal  ... followed on the next turn by the same word with its translation
+Each turn shows either the next unseen word in frequency order (new) or a
+word that is due for review.
 
 Seen words sit in boxes 0..5. Box b is due again INTERVAL_DAYS[b] days after
-it was last asked. Asking a due word moves it up one box. New words enter
-box 0, which is due immediately, so a new word is asked again soon after it
-is introduced. New words come in with probability NEW_SHARE per turn (always
+it was last shown. Showing a due word moves it up one box. New words enter
+box 0, which is due immediately, so a new word comes back soon after it is
+introduced. New words come in with probability NEW_SHARE per turn (always
 when nothing is due), up to a daily cap. Words ranked below the user's
 starting level are never shown.
 
@@ -21,8 +20,8 @@ Caveat: Claude Code cannot tell whether the user read or knew a word, so a
 word is never moved down. This schedules exposure, not graded recall.
 
 State per pack:
-    {"cards": {"<word>|<pos>": [box, last_asked_unix, times_shown]},
-     "day": "YYYY-MM-DD", "new_today": int, "reveal": "<word>|<pos>" or absent}
+    {"cards": {"<word>|<pos>": [box, last_shown_unix, times_shown]},
+     "day": "YYYY-MM-DD", "new_today": int, "last": "<word>|<pos>"}
 """
 
 from __future__ import annotations
@@ -43,8 +42,8 @@ def is_due(card: list, now: float) -> bool:
     return now - card[1] >= INTERVAL_DAYS[min(card[0], MAX_BOX)] * DAY
 
 
-def fmt(entry: Entry, show_translation: bool) -> str:
-    return "%s (%s)" % (entry.word, entry.translation) if show_translation else entry.word
+def fmt(entry: Entry) -> str:
+    return "%s (%s)" % (entry.word, entry.translation)
 
 
 def _pick_weighted(items, rng: random.Random):
@@ -63,36 +62,31 @@ def next_word(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = No
     now = time.time() if now is None else now
     rng = rng or random.Random()
     cards = pstate.setdefault("cards", {})
-    by_key = {e.key: e for e in entries}
     today = time.strftime("%Y-%m-%d", time.localtime(now))
     if pstate.get("day") != today:
         pstate["day"] = today
         pstate["new_today"] = 0
 
-    # Step 3: reveal the answer to last turn's question.
-    reveal = pstate.pop("reveal", None)
-    if reveal in by_key and reveal in cards:
-        cards[reveal][2] += 1
-        return fmt(by_key[reveal], True)
-
     start = int(cfg.get("start_rank", 1))
     pool = [e for e in entries if e.rank >= start]
     due, waiting = [], []
+    previous = pstate.get("last")
     for e in pool:
         c = cards.get(e.key)
-        if c is not None:
+        if c is not None and e.key != previous:  # never the same word twice in a row
             (due if is_due(c, now) else waiting).append((e, c))
 
     new_left = int(pstate.get("new_today", 0)) < int(cfg["new_per_day"])
     fresh = next((e for e in pool if e.key not in cards), None) if new_left else None
 
-    # Step 1: introduce a new word.
+    # Introduce a new word.
     if fresh is not None and (not due or rng.random() < NEW_SHARE):
         cards[fresh.key] = [0, now, 1]
+        pstate["last"] = fresh.key
         pstate["new_today"] = int(pstate.get("new_today", 0)) + 1
-        return fmt(fresh, True)
+        return fmt(fresh)
 
-    # Step 2: ask a due word (promote it), or review early if nothing is due.
+    # Show a due word (promote it), or review early if nothing is due.
     if due:
         e, c = _pick_weighted(due, rng)
         c[0] = min(c[0] + 1, MAX_BOX)
@@ -100,10 +94,17 @@ def next_word(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = No
     elif waiting:
         e, c = _pick_weighted(waiting, rng)
     else:
-        return None
+        # Only the previous word is left: showing it again beats showing nothing.
+        e = next((x for x in pool if x.key == previous), None)
+        if e is None or previous not in cards:
+            return None
+        c = cards[previous]
+        if is_due(c, now):
+            c[0] = min(c[0] + 1, MAX_BOX)
+            c[1] = now
     c[2] += 1
-    pstate["reveal"] = e.key
-    return fmt(e, False)
+    pstate["last"] = e.key
+    return fmt(e)
 
 
 def stats(entries: Sequence[Entry], pstate: Dict, start_rank: int = 1) -> Dict:

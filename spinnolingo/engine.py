@@ -17,11 +17,15 @@ def load_state() -> dict:
 def rotate_now(event: str, cfg: Optional[dict] = None) -> Tuple[str, List[str]]:
     """Write the next word to settings.json. Returns (status, [word]).
 
-    event is "prompt" (UserPromptSubmit), "session" (SessionStart) or a CLI
-    command such as "setup". Claude Code reloads settings with a short delay,
-    so a word written on one prompt appears one or two turns later (measured
-    with Claude Code 2.1.353; the order is kept). At session start, a word
-    that is already waiting is kept, so it is not skipped without being shown.
+    event is "turn" (Stop hook: Claude finished answering), "session"
+    (SessionStart) or a CLI command such as "setup". Measured with Claude
+    Code 2.1.353: a settings change is applied when the next message is
+    sent, after that turn's spinner word has been picked, whatever the
+    delay. So a word written when turn k ends is shown on turn k+2, exactly
+    once. Writing on UserPromptSubmit instead raced with that reload and
+    produced repeats and skips.
+    At session start, a word that is already waiting is kept, so it is not
+    skipped without being shown.
 
     The whole read-pick-save sequence holds a lock, so two Claude Code
     sessions at the same moment cannot overwrite each other's progress.

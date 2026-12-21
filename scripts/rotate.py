@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Hook entry point (SessionStart / UserPromptSubmit).
+"""Hook entry point (SessionStart / Stop).
 
 Prints nothing (hook stdout would be added to Claude's context), always
-exits 0 (never blocks a prompt), and logs to ~/.claude/spinnolingo/spinnolingo.log.
-Usage: rotate.py session|prompt
+exits 0 (never blocks anything), and logs to ~/.claude/spinnolingo/spinnolingo.log.
+Usage: rotate.py session|turn
 """
 
 import os
@@ -11,7 +11,7 @@ import sys
 
 
 def main() -> int:
-    event = sys.argv[1] if len(sys.argv) > 1 else "prompt"
+    event = sys.argv[1] if len(sys.argv) > 1 else "turn"
     try:
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         from spinnolingo import engine, fsutil

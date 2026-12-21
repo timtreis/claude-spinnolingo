@@ -36,7 +36,7 @@ def spinner(sandbox):
 
 def test_hook_is_silent_and_noop_until_setup(sandbox, pack):
     sandbox["settings"].write_text('{"model": "opus"}', encoding="utf-8")
-    r = run("rotate.py", "prompt")
+    r = run("rotate.py", "turn")
     assert r.returncode == 0 and r.stdout == "" and r.stderr == ""
     assert sandbox["settings"].read_text(encoding="utf-8") == '{"model": "opus"}'
 
@@ -51,7 +51,7 @@ def test_full_lifecycle(sandbox, pack):
     assert sv == {"mode": "replace", "verbs": ["palabra0 (word0)"]}  # one new word, translated
 
     before = sv["verbs"]
-    r = run("rotate.py", "prompt")
+    r = run("rotate.py", "turn")
     assert r.returncode == 0 and r.stdout == ""
     assert spinner(sandbox)["verbs"] != before
 
@@ -63,7 +63,7 @@ def test_full_lifecycle(sandbox, pack):
     assert sandbox["settings"].read_text(encoding="utf-8") == original
 
     # after disable, hooks do nothing
-    run("rotate.py", "prompt")
+    run("rotate.py", "turn")
     assert sandbox["settings"].read_text(encoding="utf-8") == original
 
 
@@ -73,7 +73,7 @@ def test_session_start_keeps_a_waiting_word(sandbox, pack):
     first = spinner(sandbox)["verbs"]
     run("rotate.py", "session")  # not shown yet: keep it
     assert spinner(sandbox)["verbs"] == first
-    run("rotate.py", "prompt")
+    run("rotate.py", "turn")
     second = spinner(sandbox)["verbs"]
     assert second != first
     # if something else replaced the spinner, session start writes a word again
@@ -101,7 +101,7 @@ def test_hook_survives_corrupt_settings_and_state(sandbox, pack):
     run("cli.py", "setup")
     sandbox["settings"].write_text("{broken", encoding="utf-8")
     (sandbox["home"] / "state.json").write_text("garbage", encoding="utf-8")
-    r = run("rotate.py", "prompt")
+    r = run("rotate.py", "turn")
     assert r.returncode == 0 and r.stdout == "" and r.stderr == ""
     assert sandbox["settings"].read_text(encoding="utf-8") == "{broken"
     assert "skip" in (sandbox["home"] / "spinnolingo.log").read_text(encoding="utf-8")
@@ -113,7 +113,7 @@ def test_hook_survives_missing_pack(sandbox, pack):
     cfg = json.loads((sandbox["home"] / "config.json").read_text())
     cfg["pack"] = "xx-yy"
     (sandbox["home"] / "config.json").write_text(json.dumps(cfg))
-    r = run("rotate.py", "prompt")
+    r = run("rotate.py", "turn")
     assert r.returncode == 0 and r.stdout == ""
 
 
@@ -151,7 +151,7 @@ def test_parallel_rotations_do_not_lose_progress(sandbox, pack, monkeypatch):
         return words
 
     monkeypatch.setattr(scheduler, "next_word", slow_rotate)
-    threads = [threading.Thread(target=engine.rotate_now, args=("prompt",)) for _ in range(6)]
+    threads = [threading.Thread(target=engine.rotate_now, args=("turn",)) for _ in range(6)]
     for t in threads:
         t.start()
     for t in threads:
