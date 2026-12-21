@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-
 from typing import List, Optional, Tuple
 
 from . import config, fsutil, packs, paths, scheduler, settings_io
@@ -17,18 +16,14 @@ def load_state() -> dict:
 def rotate_now(event: str, cfg: Optional[dict] = None) -> Tuple[str, List[str]]:
     """Write the next word to settings.json. Returns (status, [word]).
 
-    event is "turn" (Stop hook: Claude finished answering), "session"
-    (SessionStart) or a CLI command such as "setup". Measured with Claude
-    Code 2.1.353: a settings change is applied when the next message is
-    sent, after that turn's spinner word has been picked, whatever the
-    delay. So a word written when turn k ends is shown on turn k+2, exactly
-    once. Writing on UserPromptSubmit instead raced with that reload and
-    produced repeats and skips.
-    At session start, a word that is already waiting is kept, so it is not
-    skipped without being shown.
+    event is "turn" (Stop hook), "session" (SessionStart) or a CLI command
+    such as "setup". Claude Code applies a settings change when the next
+    message is sent, after that turn's spinner word has been picked, so a
+    word written when a turn ends is shown on the turn after next. At session
+    start a word that has not been shown yet is kept.
 
-    The whole read-pick-save sequence holds a lock, so two Claude Code
-    sessions at the same moment cannot overwrite each other's progress.
+    The read-pick-save sequence holds a lock, so two sessions cannot
+    overwrite each other's progress.
     """
     with fsutil.locked(paths.lock_path()) as ok:
         if not ok:
@@ -59,7 +54,7 @@ def _rotate(event: str, cfg: Optional[dict]) -> Tuple[str, List[str]]:
     word = scheduler.next_word(pack.entries, pstate, cfg)
     if not word:
         return "skip: nothing to show (daily new-word limit reached and nothing to review)", []
-    status = settings_io.write_verbs([word], "replace", ours=last)
+    status = settings_io.write_verbs([word], ours=last)
     if status.startswith("ok"):
         # Only record progress if the word actually reached the spinner.
         state["last_written"] = [word]

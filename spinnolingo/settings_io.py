@@ -1,8 +1,8 @@
 """Edit only the top-level "spinnerVerbs" key of Claude Code's settings.json.
 
-The file is never re-serialized. We locate the byte span of the spinnerVerbs
-value with the stdlib JSON decoder and splice text in or out, so every other
-byte of the user's file is preserved. After each edit the result is parsed
+The file is never re-serialized: the byte span of the spinnerVerbs
+value is found with the stdlib JSON decoder and text is spliced in or out, so
+every other byte of the user's file is preserved. After each edit the result is parsed
 again and compared with the original: anything other than spinnerVerbs
 changing aborts the write.
 
@@ -237,7 +237,7 @@ def ensure_backup(path: Path, text: str, ours: Optional[List[str]] = None) -> No
     })
 
 
-def write_verbs(verbs: List[str], mode: str = "replace", ours: Optional[List[str]] = None) -> str:
+def write_verbs(verbs: List[str], ours: Optional[List[str]] = None) -> str:
     """Back up once, then set spinnerVerbs. Returns a status string."""
     path = paths.settings_path()
     try:
@@ -247,7 +247,7 @@ def write_verbs(verbs: List[str], mode: str = "replace", ours: Optional[List[str
             return "skip: %s is not writable" % path
         before = _read(path)
         ensure_backup(path, before, ours)
-        after = set_value(before, {"mode": mode, "verbs": verbs})
+        after = set_value(before, {"mode": "replace", "verbs": verbs})
         _commit(path, before, after)
         return "ok: wrote %d word%s" % (len(verbs), "" if len(verbs) == 1 else "s")
     except (OSError, SettingsError, ValueError) as e:

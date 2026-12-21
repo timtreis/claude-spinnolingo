@@ -51,7 +51,7 @@ def test_every_shown_word_is_counted_exactly_once():
 
 def test_new_words_in_rank_order_and_daily_cap():
     st = {}
-    words = run(200, st, cfg(new_per_day=7))
+    run(200, st, cfg(new_per_day=7))
     assert len(st["cards"]) == 7
     assert sorted(st["cards"]) == sorted("w%d|noun" % i for i in range(7))
     assert st["new_today"] == 7

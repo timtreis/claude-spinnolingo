@@ -7,7 +7,6 @@
   cli.py stats
   cli.py switch PACK_ID
   cli.py packs
-  cli.py validate FOLDER
 """
 
 import argparse
@@ -18,9 +17,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from spinnolingo import config, engine, packs, paths, scheduler, settings_io  # noqa: E402
-
-MIN_PY = (3, 9)
-
 
 def _pack_line(pid, folder):
     entries, _ = packs.read_words(folder / "words.tsv")
@@ -47,14 +43,11 @@ def _rotate_and_report(cfg):
     print("Settings file: %s" % paths.settings_path())
     print("Result: %s" % status)
     if words:
-        print("First word, shown on your next message: " + words[0])
+        print("First word: " + words[0])
     return 0 if status.startswith("ok") else 1
 
 
 def cmd_setup(args):
-    if sys.version_info < MIN_PY:
-        print("Python %d.%d or newer is required, found %s" % (MIN_PY + (sys.version.split()[0],)))
-        return 1
     cfg = config.load()
     updates = {
         "pack": args.pack, "new_per_day": args.new_per_day,
@@ -78,7 +71,6 @@ def cmd_setup(args):
         print("Created %s (it did not exist)." % sp)
     cfg["enabled"] = True
     config.save(cfg)
-    print("Python %s OK" % sys.version.split()[0])
     print("Config: " + ", ".join("%s=%s" % (k, cfg[k]) for k in config.DEFAULTS))
     return _rotate_and_report(cfg)
 
@@ -132,17 +124,6 @@ def cmd_stats(_args):
     return 0
 
 
-def cmd_validate(args):
-    problems = packs.validate(Path(args.folder))
-    if problems:
-        print("%d problems:" % len(problems))
-        for p in problems:
-            print("  - " + p)
-        return 1
-    print("ok")
-    return 0
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="spinnolingo")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -159,9 +140,6 @@ def main(argv=None):
     sw = sub.add_parser("switch")
     sw.add_argument("pack")
     sw.set_defaults(func=cmd_switch)
-    v = sub.add_parser("validate")
-    v.add_argument("folder")
-    v.set_defaults(func=cmd_validate)
     args = ap.parse_args(argv)
     return args.func(args)
 
