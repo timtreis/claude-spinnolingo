@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/timtreis/claude-spinnolingo/schema/pack.schema.json",
+  "title": "spinnolingo language pack metadata (pack.json)",
+  "description": "Metadata for a folder decks/<gloss>-<target>/ that also holds words.tsv (columns: word, translation, rank, optional part_of_speech, example). scripts/validate_packs.py enforces this schema plus the words.tsv rules.",
+  "type": "object",
+  "required": ["schema_version", "id", "target", "gloss", "name", "version", "license", "sources", "maintainers"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-[a-z]{2}$",
+      "description": "<gloss>-<target>, e.g. en-es for English glosses of Spanish words. Must equal the folder name."
+    },
+    "target": {"type": "string", "pattern": "^[a-z]{2}$", "description": "ISO 639-1 code of the language being learned."},
+    "gloss": {"type": "string", "pattern": "^[a-z]{2}$", "description": "ISO 639-1 code of the translations."},
+    "name": {"type": "string", "minLength": 1, "maxLength": 80},
+    "description": {"type": "string", "maxLength": 500},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "license": {
+      "enum": ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "ODbL-1.0", "PDDL-1.0",
+               "MIT", "Apache-2.0", "BSD-3-Clause", "Unlicense"],
+      "description": "SPDX identifier of the license that covers words.tsv."
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "license"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "format": "uri"},
+          "license": {"type": "string", "minLength": 1},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "maintainers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "github": {"type": "string"}
+        }
+      }
+    }
+  }
+}
