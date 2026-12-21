@@ -8,7 +8,7 @@ allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cli.py" *), Bash(pyth
 
 Set up spinnolingo, which writes vocabulary into the `spinnerVerbs` key of the user's Claude Code settings.json. Only that key is changed, and the original value is backed up first.
 
-1. Run `python3 --version`. If it fails or is older than 3.8, tell the user to install Python 3.8 or newer and stop.
+1. Run `python3 --version`. If it fails or is older than 3.9, tell the user to install Python 3.9 or newer and stop.
 2. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cli.py" packs` to list the available packs.
 3. Unless the user already gave the choices in "$ARGUMENTS", ask them (in one question round, with these defaults recommended):
    - Pack: one of the listed ids (default `en-es`).

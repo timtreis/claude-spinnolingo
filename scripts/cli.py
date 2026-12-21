@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from spinnolingo import config, engine, packs, paths, scheduler, settings_io  # noqa: E402
 
-MIN_PY = (3, 8)
+MIN_PY = (3, 9)
 
 
 def _pack_line(pid, folder):
