@@ -1,4 +1,7 @@
-![spinnolingo: learn Spanish from Claude Code's spinner](docs/social-preview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png">
+  <img src="docs/banner-light.png" alt="spinnolingo: learn Spanish from Claude Code's spinner">
+</picture>
 
 # spinnolingo
 
