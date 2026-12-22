@@ -11,7 +11,7 @@ Learn a language while Claude works. spinnolingo replaces the word on Claude Cod
 ✻ aprender (to learn)…
 ```
 
-It ships with the 5000 most frequent Spanish words for English speakers. Words come back on a spaced-repetition schedule, and you can add your own vocabulary packs.
+It ships with the 5000 most frequent Spanish words for English speakers. Words come back on a spaced-repetition schedule (exposure only, no quizzes), and you can add your own vocabulary packs.
 
 ![spinnolingo in Claude Code: the spinner shows a Spanish word with its translation on each turn](docs/demo.gif)
 
@@ -30,7 +30,7 @@ Then, inside Claude Code:
 /spinnolingo:setup
 ```
 
-Setup asks for the language pack, your level and how many new words you want per day. Nothing in your settings changes before you run it. You need Python 3.9 or newer as `python3` on your PATH.
+Setup asks for the language pack, your level and how many new words you want per day. Nothing in your settings changes before you run it. You need Python 3.9 or newer as `python3` on your PATH. Tested on macOS and Linux; Windows is untested.
 
 ## Commands
 
@@ -48,7 +48,7 @@ Claude Code reads its spinner words from the `spinnerVerbs` key in `~/.claude/se
 - `Stop` writes the next word whenever Claude finishes answering.
 - `SessionStart` makes sure a word is in place.
 
-Claude Code applies the change when you send your next message, so each word shows up one turn after it was written. In a single window every word is shown exactly once. With several windows open a word can occasionally show twice or not at all. The first word after starting a session or running `/clear` shows twice, and after you interrupt Claude the word stays the same.
+Claude Code picks up the change when you send your next message, so a word written as one turn ends appears on the turn after next. In a single window every word is shown exactly once. With several windows open a word can occasionally show twice or not at all. The first word after starting a session or running `/clear` shows twice, and after you interrupt Claude the word stays the same.
 
 **Learning schedule.** Every word you have seen sits in one of six Leitner boxes with review intervals of 0, 1, 3, 7, 14 and 30 days. When a due word is shown, it moves up a box. Words in lower boxes come up more often, and the same word never appears twice in a row. New words come in on about 30% of turns (every turn when nothing is due), up to a daily limit. Claude Code cannot tell whether you knew a word, so words never move down: this is spaced exposure, not graded recall.
 
@@ -58,6 +58,7 @@ Claude Code applies the change when you send your next message, so each word sho
 
 - Only the `spinnerVerbs` key is touched. The rest of `settings.json` stays byte-for-byte identical.
 - Your original `spinnerVerbs` (or the fact that you had none) is backed up before the first write, and `/spinnolingo:disable` puts it back exactly.
+- If you or another tool change `spinnerVerbs` while spinnolingo is on, it stops writing and leaves your value alone. Run `/spinnolingo:setup` to resume.
 - Writes are atomic, and symlinked settings files stay symlinks.
 - If `settings.json` is missing, invalid or read-only, the hook does nothing and logs why. It never prints, never blocks Claude and takes a few tens of milliseconds.
 

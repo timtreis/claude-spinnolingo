@@ -97,7 +97,6 @@ seguro	adj	sure / safe
 chico	noun	boy
 chica	noun	girl
 estado	noun	state
-hecho	noun	fact
 último	adj	last
 policía	noun	police
 rápido	adj	fast
@@ -959,3 +958,14 @@ sencillamente	adv	simply
 retirado	adj	retired
 torno	noun	around: en torno a
 acondicionado	adj	air-conditioned
+#
+# Launch review of the top 200.
+ser	verb	to be, identity
+estar	verb	to be, state / place
+saber	verb	to know, facts
+conocer	verb	to know, people / places
+haber	verb	to have, aux. / there is
+ya	adv	already / now
+mañana	adv	tomorrow / morning
+hecho	noun	fact / done
+gracia	-	-

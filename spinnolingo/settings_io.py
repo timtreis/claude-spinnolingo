@@ -254,21 +254,51 @@ def write_verbs(verbs: List[str], ours: Optional[List[str]] = None) -> str:
         return "skip: %s" % e
 
 
-def restore() -> str:
-    """Put back exactly what was there before spinnolingo's first write."""
+def forget_backup() -> None:
+    """Drop the backup so the next write backs up the current value."""
+    try:
+        paths.backup_path().unlink()
+    except FileNotFoundError:
+        pass
+
+
+def _valid_backup(backup: Any) -> bool:
+    return (isinstance(backup, dict) and isinstance(backup.get("had_key"), bool)
+            and (not backup["had_key"] or isinstance(backup.get("raw"), str)))
+
+
+def restore(ours: Optional[List[str]] = None) -> str:
+    """Put back what was there before spinnolingo's first write.
+
+    ours is the verbs list spinnolingo last wrote. If spinnerVerbs no longer
+    holds it, someone else changed it after spinnolingo did, and the file is
+    left alone. Returns "ok: ..." only when the original spinner is back.
+    """
     bp = paths.backup_path()
     backup = fsutil.read_json(bp)
-    if not isinstance(backup, dict):
-        return "skip: no backup found at %s" % bp
-    path = Path(backup.get("settings_path") or paths.settings_path())
+    path = Path(backup["settings_path"]) if isinstance(backup, dict) and backup.get("settings_path") \
+        else paths.settings_path()
     try:
         before = _read(path)
-        if backup.get("had_key"):
-            after = set_raw(before, backup["raw"])
-        else:
-            after = remove(before)
-        _commit(path, before, after)
-        bp.unlink()
-        return "ok: restored original spinner in %s" % path
-    except (OSError, SettingsError, ValueError, KeyError) as e:
-        return "error: %s" % e
+        raw = get_raw(before)
+        current = json.loads(raw).get("verbs") if raw else None
+    except (OSError, SettingsError, ValueError, AttributeError) as e:
+        return "error: cannot read %s: %s" % (path, e)
+    ours_present = ours is not None and current == ours
+    if ours is not None and not ours_present and raw is not None:
+        return ("error: spinnerVerbs was changed outside spinnolingo after its last write, "
+                "so it was left as is. The value from before setup is in %s." % bp)
+    try:
+        if _valid_backup(backup):
+            after = set_raw(before, backup["raw"]) if backup["had_key"] else remove(before)
+            _commit(path, before, after)
+            bp.unlink()
+            return "ok: restored original spinner in %s" % path
+        if ours_present:
+            _commit(path, before, remove(before))
+            return ("error: the backup at %s is missing or unreadable, so spinnolingo removed "
+                    "its own words and Claude Code's default spinner is back. If you had custom "
+                    "spinner words before setup, set them again by hand." % bp)
+        return "ok: nothing to restore"
+    except (OSError, SettingsError, ValueError) as e:
+        return "error: could not restore %s: %s" % (path, e)
