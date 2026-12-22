@@ -111,7 +111,7 @@ def test_own_verbs_not_backed_up(sandbox):
 
 def test_restore_without_backup(sandbox):
     sandbox["settings"].write_text("{}", encoding="utf-8")
-    assert sio.restore().startswith("skip")
+    assert sio.restore() == "ok: nothing to restore"
 
 
 def test_symlink_kept(sandbox):

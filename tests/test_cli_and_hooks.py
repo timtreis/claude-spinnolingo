@@ -76,10 +76,10 @@ def test_session_start_keeps_a_waiting_word(sandbox, pack):
     run("rotate.py", "turn")
     second = spinner(sandbox)["verbs"]
     assert second != first
-    # if something else replaced the spinner, session start writes a word again
+    # if something else replaced the spinner, session start leaves it alone
     sandbox["settings"].write_text('{"spinnerVerbs": {"mode": "append", "verbs": ["x"]}}', encoding="utf-8")
     run("rotate.py", "session")
-    assert spinner(sandbox)["mode"] == "replace"
+    assert spinner(sandbox) == {"mode": "append", "verbs": ["x"]}
 
 
 def test_level_skips_frequent_words(sandbox, pack):

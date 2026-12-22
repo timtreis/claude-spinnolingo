@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from spinnolingo import config, engine, packs, paths, scheduler, settings_io  # noqa: E402
+from spinnolingo import config, engine, packs, paths, scheduler  # noqa: E402
 
 def _pack_line(pid, folder):
     entries, _ = packs.read_words(folder / "words.tsv")
@@ -69,20 +69,20 @@ def cmd_setup(args):
         sp.parent.mkdir(parents=True, exist_ok=True)
         sp.write_text("{}\n", encoding="utf-8")
         print("Created %s (it did not exist)." % sp)
+    previous = config.load()
     cfg["enabled"] = True
-    config.save(cfg)
     print("Config: " + ", ".join("%s=%s" % (k, cfg[k]) for k in config.DEFAULTS))
-    return _rotate_and_report(cfg)
+    code = _rotate_and_report(cfg)
+    # Only stay enabled if the first word actually reached settings.json.
+    config.save(cfg if code == 0 else dict(previous, enabled=False))
+    return code
 
 
 def cmd_disable(_args):
-    cfg = config.load()
-    cfg["enabled"] = False
-    config.save(cfg)
-    status = settings_io.restore()
+    status = engine.disable()
     print("spinnolingo disabled. Learning progress is kept in %s." % paths.state_path())
     print("Restore: %s" % status)
-    return 0 if not status.startswith("error") else 1
+    return 0 if status.startswith("ok") else 1
 
 
 def cmd_switch(args):
