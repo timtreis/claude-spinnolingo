@@ -6,6 +6,9 @@ learners of Spanish) containing:
   pack.json   metadata, see schema/pack.schema.json
   words.tsv   UTF-8, tab-separated, header row, columns:
               word, translation, rank [, part_of_speech] [, example]
+  sentences.tsv  optional, for sentence mode. Columns:
+              word (from words.tsv, the word the sentence is for),
+              sentence, translation, source
 
 Packs in the user's folder (~/.claude/spinnolingo/decks) override built-in
 packs with the same id, so anyone can replace the vocabulary locally.
@@ -26,6 +29,10 @@ OPTIONAL_COLUMNS = ("part_of_speech", "example")
 MAX_WORD = 24
 MAX_TRANSLATION = 28
 MAX_EXAMPLE = 120
+# "sentence (translation)" must fit on one spinner line next to Claude's
+# timer in an 80-column terminal (measured with Claude Code 2.1.355).
+MAX_SENTENCE_DISPLAY = 48
+SENTENCE_COLUMNS = ("word", "sentence", "translation", "source")
 PARTS_OF_SPEECH = {
     "noun", "verb", "adj", "adv", "pron", "det", "article", "prep", "conj",
     "num", "intj", "particle", "phrase", "other",
@@ -60,6 +67,13 @@ class Entry(NamedTuple):
         return self.word + "|" + self.pos
 
 
+class Sentence(NamedTuple):
+    word: str
+    text: str
+    translation: str
+    source: str
+
+
 class Pack(NamedTuple):
     id: str
     path: Path
@@ -92,6 +106,60 @@ def load(pack_id: str) -> Optional[Pack]:
     entries, _ = read_words(folder / "words.tsv")
     entries.sort(key=lambda e: e.rank)
     return Pack(pack_id, folder, meta, entries)
+
+
+def sentences_for(pack: Pack, word: str) -> List[Sentence]:
+    """The sentences.tsv rows for one word (fast, unvalidated: the validator checks the file)."""
+    prefix = word + "\t"
+    try:
+        with open(pack.path / "sentences.tsv", encoding="utf-8") as fh:
+            rows = [line.rstrip("\n").split("\t") for line in fh if line.startswith(prefix)]
+    except OSError:
+        return []
+    return [Sentence(*r) for r in rows if len(r) == 4 and all(r)]
+
+
+def read_sentences(path: Path, known: Optional[set] = None) -> Tuple[List[Sentence], List[str]]:
+    """Parse sentences.tsv. Returns (valid sentences, list of problems)."""
+    problems: List[str] = []
+    out: List[Sentence] = []
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as e:
+        return [], ["%s: cannot read (%s)" % (path.name, e)]
+    if not lines or tuple(lines[0].lstrip("\ufeff").split("\t")) != SENTENCE_COLUMNS:
+        return [], ["%s: header must be %s" % (path.name, "\\t".join(SENTENCE_COLUMNS))]
+    seen = set()
+    for n, line in enumerate(lines[1:], start=2):
+        where = "%s:%d" % (path.name, n)
+        cells = line.split("\t")
+        if len(cells) != len(SENTENCE_COLUMNS):
+            problems.append("%s: expected %d columns, found %d" % (where, len(SENTENCE_COLUMNS), len(cells)))
+            continue
+        word, text, tr, source = cells
+        bad = [c for c in SENTENCE_COLUMNS if not cells[SENTENCE_COLUMNS.index(c)].strip()]
+        if bad:
+            problems.append("%s: empty %s" % (where, ", ".join(bad)))
+            continue
+        if any(c != c.strip() for c in cells):
+            problems.append("%s: leading or trailing spaces" % where)
+            continue
+        if len(text) + len(tr) + 3 > MAX_SENTENCE_DISPLAY:
+            problems.append("%s: sentence plus translation longer than %d characters"
+                            % (where, MAX_SENTENCE_DISPLAY))
+            continue
+        if any(ch in text + tr for ch in "()"):
+            problems.append("%s: parentheses are not allowed (the spinner adds them)" % where)
+            continue
+        if known is not None and word not in known:
+            problems.append("%s: word %r is not in words.tsv" % (where, word))
+            continue
+        if (word, text) in seen:
+            problems.append("%s: duplicate sentence %r for %r" % (where, text, word))
+            continue
+        seen.add((word, text))
+        out.append(Sentence(word, text, tr, source))
+    return out, problems
 
 
 def read_words(path: Path) -> Tuple[List[Entry], List[str]]:
@@ -241,4 +309,6 @@ def validate(folder: Path) -> List[str]:
         seen_ranks[e.rank] = e.word
     if not entries and not row_problems:
         problems.append("words.tsv: no entries")
+    if (folder / "sentences.tsv").is_file():
+        problems += read_sentences(folder / "sentences.tsv", {e.word for e in entries})[1]
     return problems

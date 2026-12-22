@@ -11,7 +11,10 @@ DEFAULTS: Dict[str, Any] = {
     "pack": "en-es",
     "start_rank": 1,     # words ranked below this are treated as known and never shown
     "new_per_day": 20,   # cap on words introduced per calendar day
+    "mode": "word",      # "word" or "sentence": what the spinner shows
 }
+
+MODES = ("word", "sentence")
 
 # Starting levels offered by setup: frequency rank to start from.
 LEVELS = {"beginner": 1, "intermediate": 500, "advanced": 1500}
@@ -29,6 +32,10 @@ def coerce(key: str, value: Any) -> Any:
         return bool(value)
     if key == "pack":
         return str(value)
+    if key == "mode":
+        if value not in MODES:
+            raise ValueError("mode must be one of %s" % ", ".join(MODES))
+        return value
     lo, hi = _LIMITS[key]
     num = int(value)
     if not lo <= num <= hi:
