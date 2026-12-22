@@ -2,7 +2,7 @@
 """spinnolingo command line, used by the /spinnolingo:* skills.
 
   cli.py setup [--pack ID] [--level beginner|intermediate|advanced | --start-rank N]
-               [--new-per-day N]
+               [--new-per-day N] [--mode word|sentence]
   cli.py disable
   cli.py stats
   cli.py switch PACK_ID
@@ -50,7 +50,7 @@ def _rotate_and_report(cfg):
 def cmd_setup(args):
     cfg = config.load()
     updates = {
-        "pack": args.pack, "new_per_day": args.new_per_day,
+        "pack": args.pack, "new_per_day": args.new_per_day, "mode": args.mode,
         "start_rank": config.LEVELS[args.level] if args.level else args.start_rank,
     }
     for k, v in updates.items():
@@ -108,7 +108,8 @@ def cmd_stats(_args):
         return 1
     pstate = engine.load_state().get("packs", {}).get(pack.id, {})
     s = scheduler.stats(pack.entries, pstate, cfg["start_rank"])
-    print("Pack: %s (%s)   enabled: %s" % (pack.id, pack.meta.get("name", ""), cfg["enabled"]))
+    print("Pack: %s (%s)   enabled: %s   mode: %s"
+          % (pack.id, pack.meta.get("name", ""), cfg["enabled"], cfg["mode"]))
     if s["skipped"]:
         print("Starting level: rank %d (the %d most frequent words are treated as known)"
               % (cfg["start_rank"], s["skipped"]))
@@ -133,6 +134,7 @@ def main(argv=None):
     lvl.add_argument("--level", choices=sorted(config.LEVELS, key=config.LEVELS.get))
     lvl.add_argument("--start-rank", type=int)
     s.add_argument("--new-per-day", type=int)
+    s.add_argument("--mode", choices=config.MODES)
     s.set_defaults(func=cmd_setup)
     sub.add_parser("disable").set_defaults(func=cmd_disable)
     sub.add_parser("stats").set_defaults(func=cmd_stats)

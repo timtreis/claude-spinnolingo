@@ -54,10 +54,16 @@ def _pick_weighted(items, rng: random.Random):
 
 def next_word(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = None,
               rng: random.Random = None) -> Optional[str]:
+    """Like next_entry, formatted as "word (translation)"."""
+    e = next_entry(entries, pstate, cfg, now, rng)
+    return fmt(e) if e else None
+
+
+def next_entry(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = None,
+               rng: random.Random = None) -> Optional[Entry]:
     """Choose the word for the next turn and update pstate in place.
 
-    entries must be sorted by rank. Returns the spinner string, or None if
-    there is nothing to show.
+    entries must be sorted by rank. Returns None if there is nothing to show.
     """
     now = time.time() if now is None else now
     rng = rng or random.Random()
@@ -84,7 +90,7 @@ def next_word(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = No
         cards[fresh.key] = [0, now, 1]
         pstate["last"] = fresh.key
         pstate["new_today"] = int(pstate.get("new_today", 0)) + 1
-        return fmt(fresh)
+        return fresh
 
     # Show a due word (promote it), or review early if nothing is due.
     if due:
@@ -104,7 +110,7 @@ def next_word(entries: Sequence[Entry], pstate: Dict, cfg: Dict, now: float = No
             c[1] = now
     c[2] += 1
     pstate["last"] = e.key
-    return fmt(e)
+    return e
 
 
 def stats(entries: Sequence[Entry], pstate: Dict, start_rank: int = 1) -> Dict:

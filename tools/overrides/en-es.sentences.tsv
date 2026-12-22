@@ -1,0 +1,48 @@
+# Hand-reviewed fixes for decks/en-es/sentences.tsv (original work, CC0-1.0).
+# sentence<TAB>translation. A translation of "-" drops the sentence.
+# Reviewed: all sentences for the 200 most frequent words.
+#
+# Wrong or misleading translations.
+¿En qué piensas?	What are you thinking about?
+Es por tu bien.	It's for your own good.
+¡A por él!	Get him!
+Estoy de más.	I'm not needed here.
+Ya no tengo.	I have no more.
+¿Qué es lo que pasa?	What's going on?
+¿Cómo vas a ir?	How are you getting there?
+¿Cómo lo hacen?	How do they do it?
+Hola, ¿qué hay?	Hi, what's up?
+No lo encontré.	I didn't find it.
+Hay alguno aquí.	There's one here.
+Estoy un poco ido.	I'm a bit out of it.
+¿Vas a seguir?	Are you going to continue?
+Hasta que llegues.	Until you arrive.
+No seas mala.	Don't be mean.
+No seáis malas.	Don't be mean.
+Tengo un hijo.	I have a son.
+Soy una persona.	I'm a person.
+Va a todas partes.	He goes everywhere.
+La chica está sola.	The girl is alone.
+Son las tres.	It's three o'clock.
+No lo consiguió.	He didn't manage it.
+#
+# Dropped: misspelled source, ambiguous, regional slang, morbid or religious claims.
+El no está aquí ahora.	-
+Soy el que quiere.	-
+¿Eso fue un si?	-
+Voy con todas por eso.	-
+No lo siento.	-
+Hola por aquí.	-
+¿Qué vas a llevar?	-
+¿A poco sí?	-
+No estoy muerto.	-
+No estoy muerto, ¿no?	-
+¿Por qué no estás muerto?	-
+No tiene tipo.	-
+No se ve gran cosa.	-
+No existen dioses.	-
+Los dioses no existen.	-
+Dios creó el mundo.	-
+Te quiero tanto...	-
+Veo más bien poco.	-
+Quiero un poco más.	I want a bit more.
