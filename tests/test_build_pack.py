@@ -33,3 +33,15 @@ def test_wiktionary_fallback_prefers_frequent_lemma():
 def test_offensive_main_sense_dropped():
     entries = [{"w": "x", "pos": "noun", "s": [{"g": "bad", "t": ["vulgar"], "f": []}]}]
     assert bp.pick_gloss(entries, "noun") is False
+
+
+def test_sentence_filter():
+    import build_sentences as bs
+
+    assert bs.plausible("Es mi casa.", "It's my house.")
+    assert not bs.plausible("Hola.", "Hi.")                                  # fewer than 3 words
+    assert not bs.plausible("Está con Tom.", "He is with Tom.")              # name inside
+    # a name at the start is removed later: every word must be in the pack
+    assert not bs.plausible("Lo voy a matar.", "I'm going to kill him.")     # violence
+    assert not bs.plausible("Quiero ir a casa de mi madre mañana por la tarde.", "I want to go.")
+    assert not bs.plausible("Es (mi) casa.", "It's my house.")               # parentheses

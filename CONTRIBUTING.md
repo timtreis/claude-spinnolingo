@@ -51,12 +51,29 @@ No empty required cells, no leading or trailing spaces, no blank lines. A word m
 
 The spinner shows `word (translation)`. Keep translations short: one or two everyday meanings, not a dictionary entry.
 
+### `sentences.tsv` (optional)
+
+Short sentences for sentence mode, same file conventions, with this header:
+
+```
+word	sentence	translation	source
+```
+
+| Column | Rules |
+| --- | --- |
+| `word` | The word from `words.tsv` this sentence is for. A word can have several sentences |
+| `sentence` | A short, natural sentence that uses the word |
+| `translation` | Its translation |
+| `source` | Where it comes from, e.g. `tatoeba:<spanish id>/<english id>`, needed for attribution |
+
+`sentence (translation)` must be at most 48 characters, so it fits on one spinner line next to Claude's timer in an 80-column terminal. No parentheses. Avoid names, violence and anything you would not want to read mid-task. For `en-es`, fix a sentence translation in `tools/overrides/en-es.sentences.tsv`.
+
 ## Data you may use
 
 Only data you are allowed to redistribute:
 
 - Your own work.
-- Openly licensed data such as Wiktionary (CC BY-SA, with attribution), Universal Dependencies treebanks, or frequency lists with an open license.
+- Openly licensed data such as Wiktionary (CC BY-SA, with attribution), Universal Dependencies treebanks, Tatoeba sentences (CC BY 2.0 FR, with sentence ids), or frequency lists with an open license.
 
 Do **not** copy from commercial dictionaries, textbooks, apps or websites whose terms do not allow it, even if the data is easy to scrape. List every source in `pack.json` with its license.
 
