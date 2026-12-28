@@ -4,7 +4,7 @@
   "target": "es",
   "gloss": "en",
   "name": "Spanish: 5000 most frequent words (English glosses)",
-  "description": "The 5000 most frequent Spanish words in film and TV subtitles, as dictionary forms, with short English translations.",
+  "description": "The 5000 most frequent Spanish words in film and TV subtitles, as dictionary forms, with short English translations, plus short example sentences for sentence mode.",
   "version": "1.0.0",
   "license": "CC-BY-SA-4.0",
   "sources": [
@@ -33,13 +33,22 @@
       "notes": "Translations, shortened to their first meaning."
     },
     {
+      "name": "Tatoeba sentence pairs (via manythings.org)",
+      "url": "https://tatoeba.org",
+      "license": "CC-BY-2.0-FR",
+      "notes": "Spanish-English sentence pairs in sentences.tsv. Each row's source column holds the Tatoeba sentence ids (Spanish/English) for attribution."
+    },
+    {
       "name": "spinnolingo maintainers",
       "url": "https://github.com/timtreis/claude-spinnolingo/blob/main/tools/overrides/en-es.tsv",
       "license": "CC0-1.0",
-      "notes": "Hand-written translations replacing unsuitable dictionary glosses."
+      "notes": "Hand-written translations replacing unsuitable dictionary glosses (tools/overrides/en-es.tsv) and sentence translation fixes (tools/overrides/en-es.sentences.tsv)."
     }
   ],
   "maintainers": [
-    {"name": "Tim Treis", "github": "timtreis"}
+    {
+      "name": "Tim Treis",
+      "github": "timtreis"
+    }
   ]
 }

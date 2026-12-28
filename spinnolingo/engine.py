@@ -55,6 +55,15 @@ def disable() -> str:
         return settings_io.restore(ours=load_state().get("last_written"))
 
 
+def _display(entry: packs.Entry, pack: packs.Pack, pstate: dict, mode: str) -> str:
+    """The spinner text for entry: one of its sentences in sentence mode, else the word."""
+    options = packs.sentences_for(pack, entry.word) if mode == "sentence" else []
+    if not options:
+        return scheduler.fmt(entry)
+    s = options[pstate["cards"][entry.key][2] % len(options)]  # rotate through them
+    return "%s (%s)" % (s.text, s.translation)
+
+
 def _rotate(event: str, cfg: Optional[dict]) -> Tuple[str, List[str]]:
     cfg = cfg or config.load()
     if not cfg["enabled"]:
@@ -74,7 +83,8 @@ def _rotate(event: str, cfg: Optional[dict]) -> Tuple[str, List[str]]:
     elif event == "session" and last and current == last:
         return "skip: word still waiting to be shown", []
     pstate = state.setdefault("packs", {}).setdefault(pack.id, {})
-    word = scheduler.next_word(pack.entries, pstate, cfg)
+    entry = scheduler.next_entry(pack.entries, pstate, cfg)
+    word = _display(entry, pack, pstate, cfg["mode"]) if entry else None
     if not word:
         return "skip: nothing to show (daily new-word limit reached and nothing to review)", []
     status = settings_io.write_verbs([word], ours=last)

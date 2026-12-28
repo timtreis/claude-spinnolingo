@@ -36,7 +36,7 @@ Setup asks for the language pack, your level and how many new words you want per
 
 | Command | What it does |
 | --- | --- |
-| `/spinnolingo:setup` | Turn spinnolingo on and choose pack, level and new words per day |
+| `/spinnolingo:setup` | Turn spinnolingo on and choose pack, level, new words per day and mode |
 | `/spinnolingo:stats` | Words seen and how they are spread over the review boxes |
 | `/spinnolingo:switch` | Change to another language pack (progress is kept per pack) |
 | `/spinnolingo:disable` | Turn it off and restore your original spinner exactly |
@@ -51,6 +51,8 @@ Claude Code reads its spinner words from the `spinnerVerbs` key in `~/.claude/se
 Claude Code picks up the change when you send your next message, so a word written as one turn ends appears on the turn after next. In a single window every word is shown exactly once. With several windows open a word can occasionally show twice or not at all. The first word after starting a session or running `/clear` shows twice, and after you interrupt Claude the word stays the same.
 
 **Learning schedule.** Every word you have seen sits in one of six Leitner boxes with review intervals of 0, 1, 3, 7, 14 and 30 days. When a due word is shown, it moves up a box. Words in lower boxes come up more often, and the same word never appears twice in a row. New words come in on about 30% of turns (every turn when nothing is due), up to a daily limit. Claude Code cannot tell whether you knew a word, so words never move down: this is spaced exposure, not graded recall.
+
+**Sentence mode.** Instead of a single word, the spinner can show a very short sentence that uses it, e.g. `Tengo hambre. (I'm hungry.)`. Scheduling stays the same: the sentence is chosen for the word that is due, and words without a suitable sentence are shown on their own. Sentences are at most 48 characters including the translation, so Claude's timer stays visible on an 80-column terminal. Choose the mode in setup, or set `"mode": "sentence"` in the config.
 
 **Levels.** Beginners start with the most frequent words (el, de, que, ...). Intermediate skips the 500 most frequent words and advanced skips 1500, treating them as known.
 
@@ -80,6 +82,7 @@ Setup writes `~/.claude/spinnolingo/config.json`. You can also edit it by hand.
 | `pack` | `en-es` | Language pack id |
 | `start_rank` | `1` | Frequency rank to start from. The levels set 1, 500 or 1500 |
 | `new_per_day` | `20` | New words introduced per day |
+| `mode` | `word` | `word`, or `sentence` for a short sentence with its translation |
 
 ## Language packs
 
@@ -87,12 +90,13 @@ A pack is a folder `decks/<gloss>-<target>/`, read as "from gloss language to ta
 
 - `pack.json`: languages, name, version, license, sources and maintainers ([schema](schema/pack.schema.json)).
 - `words.tsv`: one word per line with the columns `word`, `translation`, `rank` and optionally `part_of_speech` and `example`.
+- `sentences.tsv` (optional, for sentence mode): `word`, `sentence`, `translation` and `source`.
 
 To use your own words, put a pack folder in `~/.claude/spinnolingo/decks/`. A pack there with the same id as a built-in one replaces it. Check it from a clone of this repository with `python3 scripts/validate_packs.py <folder>`. To share a pack, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Built-in pack | Words | Source |
 | --- | --- | --- |
-| `en-es` Spanish for English speakers | 5000 | Subtitle frequencies (FrequencyWords), lemmas from Universal Dependencies treebanks, translations from English Wiktionary with hand corrections. CC BY-SA 4.0. Rebuild with `tools/build_en_es.sh` |
+| `en-es` Spanish for English speakers | 5000 words, 6057 sentences | Subtitle frequencies (FrequencyWords), lemmas from Universal Dependencies treebanks, translations from English Wiktionary, sentences from Tatoeba (CC BY 2.0 FR), all with hand corrections. CC BY-SA 4.0. Rebuild with `tools/build_en_es.sh` |
 
 ## Uninstall
 
