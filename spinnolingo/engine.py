@@ -31,12 +31,28 @@ def rotate_now(event: str, cfg: Optional[dict] = None) -> Tuple[str, List[str]]:
         return _rotate(event, cfg)
 
 
-def _current_verbs() -> Optional[list]:
+EXTERNAL = "skip: spinnerVerbs changed outside spinnolingo; left as is (run /spinnolingo:setup to resume)"
+_UNREADABLE = object()
+
+
+def _current_verbs():
+    """The verbs list in settings.json, None if the key is absent, _UNREADABLE on errors."""
     try:
         raw = settings_io.get_raw(paths.settings_path().read_text(encoding="utf-8"))
         return json.loads(raw).get("verbs") if raw else None
     except (OSError, ValueError, AttributeError, settings_io.SettingsError):
-        return None
+        return _UNREADABLE
+
+
+def disable() -> str:
+    """Turn spinnolingo off and restore the original spinner, under the lock."""
+    with fsutil.locked(paths.lock_path(), timeout=10) as ok:
+        if not ok:
+            return "error: another session kept the lock; try again"
+        cfg = config.load()
+        cfg["enabled"] = False
+        config.save(cfg)
+        return settings_io.restore(ours=load_state().get("last_written"))
 
 
 def _rotate(event: str, cfg: Optional[dict]) -> Tuple[str, List[str]]:
@@ -48,7 +64,14 @@ def _rotate(event: str, cfg: Optional[dict]) -> Tuple[str, List[str]]:
         return "skip: pack %r not found or empty" % cfg["pack"], []
     state = load_state()
     last = state.get("last_written")
-    if event == "session" and last and _current_verbs() == last:
+    current = _current_verbs()
+    if last and current is not _UNREADABLE and current != last:
+        if event in ("turn", "session"):
+            # Someone else set or removed spinnerVerbs: never overwrite that.
+            return EXTERNAL, []
+        # An explicit setup or switch takes over: back up the newer value.
+        settings_io.forget_backup()
+    elif event == "session" and last and current == last:
         return "skip: word still waiting to be shown", []
     pstate = state.setdefault("packs", {}).setdefault(pack.id, {})
     word = scheduler.next_word(pack.entries, pstate, cfg)
